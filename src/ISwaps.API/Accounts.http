@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:5009
+@email = replace-with-test-email@example.test
+@password = Replace-With-Strong-Password-123!
+@accessToken = replace-with-access-token
+@refreshToken = replace-with-refresh-token
+@emailToken = replace-with-development-email-token
+@userId = 00000000-0000-0000-0000-000000000000
+
+### Register (phone number is optional and is never verified)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "displayName": "Test User",
+  "password": "{{password}}"
+}
+
+### Verify email (use the token from the local development email log)
+POST {{baseUrl}}/api/v1/auth/verify-email
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "token": "{{emailToken}}"
+}
+
+### Resend email verification
+POST {{baseUrl}}/api/v1/auth/resend-email-verification
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+### Login
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Rotate refresh token
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Logout and revoke the refresh-token family
+POST {{baseUrl}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Request password reset (same response for known and unknown emails)
+POST {{baseUrl}}/api/v1/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+### Reset password (use the token from the local development email log)
+POST {{baseUrl}}/api/v1/auth/reset-password
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "token": "{{emailToken}}",
+  "newPassword": "Replacement-Password-456!"
+}
+
+### Get current account profile
+GET {{baseUrl}}/api/v1/users/me
+Authorization: Bearer {{accessToken}}
+
+### Update current account profile; optional phone is not verified
+PUT {{baseUrl}}/api/v1/users/me
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "displayName": "Updated Test User",
+  "state": "Lagos",
+  "city": "Ikeja",
+  "phoneNumber": "+2348000000000"
+}
+
+### Get a privacy-safe public profile
+GET {{baseUrl}}/api/v1/users/{{userId}}
+
+### Invalid login returns 401
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "Incorrect-Password-123!"
+}

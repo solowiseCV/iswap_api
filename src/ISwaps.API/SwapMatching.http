@@ -1,0 +1,47 @@
+@baseUrl = http://localhost:5009
+@accessToken = replace-with-access-token
+@listingId = replace-with-owned-listing-id
+@preferenceId = replace-with-owned-preference-id
+@desiredBrandId = replace-with-active-brand-id
+@desiredModelId = replace-with-active-model-id
+
+### Add a swap preference to an owned draft or active listing
+POST {{baseUrl}}/api/v1/listings/{{listingId}}/preferences
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "desiredBrandId": "{{desiredBrandId}}",
+  "desiredModelId": "{{desiredModelId}}",
+  "storagePreference": "128 GB",
+  "minimumCondition": "Good",
+  "maximumAmountOwnerWillAddKobo": 5000000,
+  "amountOwnerExpectsToReceiveKobo": 0,
+  "notes": "Open to equivalent models."
+}
+
+### Update an owned swap preference
+PUT {{baseUrl}}/api/v1/preferences/{{preferenceId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "desiredModelId": "{{desiredModelId}}",
+  "storagePreference": "256 GB",
+  "minimumCondition": "LikeNew",
+  "maximumAmountOwnerWillAddKobo": 7500000,
+  "amountOwnerExpectsToReceiveKobo": 0,
+  "notes": "Updated swap terms."
+}
+
+### Delete an owned swap preference
+DELETE {{baseUrl}}/api/v1/preferences/{{preferenceId}}
+Authorization: Bearer {{accessToken}}
+
+### Get paginated matches across the signed-in user's active listings
+GET {{baseUrl}}/api/v1/matches?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### Get matches for one owned active listing
+GET {{baseUrl}}/api/v1/listings/{{listingId}}/matches?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}

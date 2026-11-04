@@ -1,0 +1,114 @@
+@baseUrl = http://localhost:5009
+@accessToken = replace-with-access-token
+@adminAccessToken = replace-with-admin-access-token
+@brandId = 10000000-0000-0000-0000-000000000001
+@modelId = 20000000-0000-0000-0000-000000000001
+@suggestionId = 00000000-0000-0000-0000-000000000000
+
+### List active brands (paginated)
+GET {{baseUrl}}/api/v1/devices/brands?page=1&pageSize=20
+
+### Search active brands
+GET {{baseUrl}}/api/v1/devices/brands?search=sam&page=1&pageSize=20
+
+### Search models by brand and name
+GET {{baseUrl}}/api/v1/devices/models?brandId={{brandId}}&search=iphone&page=1&pageSize=20
+
+### Get a public catalogue model
+GET {{baseUrl}}/api/v1/devices/models/{{modelId}}
+
+### Suggest a missing model (signed-in user)
+POST {{baseUrl}}/api/v1/devices/suggestions
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "brandId": "{{brandId}}",
+  "modelName": "Example Smartphone Pro"
+}
+
+### Check a suggestion submitted by the signed-in user
+GET {{baseUrl}}/api/v1/devices/suggestions/{{suggestionId}}
+Authorization: Bearer {{accessToken}}
+
+### List all brands (Admin)
+GET {{baseUrl}}/api/v1/admin/device-brands?page=1&pageSize=20
+Authorization: Bearer {{adminAccessToken}}
+
+### Get a brand (Admin)
+GET {{baseUrl}}/api/v1/admin/device-brands/{{brandId}}
+Authorization: Bearer {{adminAccessToken}}
+
+### Create a brand (Admin)
+POST {{baseUrl}}/api/v1/admin/device-brands
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "name": "Example Mobile"
+}
+
+### Update brand name and visibility (Admin)
+PUT {{baseUrl}}/api/v1/admin/device-brands/{{brandId}}
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "name": "Apple",
+  "isActive": true
+}
+
+### Delete an unused brand (Admin; referenced brands return 409)
+DELETE {{baseUrl}}/api/v1/admin/device-brands/{{brandId}}
+Authorization: Bearer {{adminAccessToken}}
+
+### List all catalogue models (Admin)
+GET {{baseUrl}}/api/v1/admin/device-models?brandId={{brandId}}&page=1&pageSize=20
+Authorization: Bearer {{adminAccessToken}}
+
+### Get a catalogue model (Admin)
+GET {{baseUrl}}/api/v1/admin/device-models/{{modelId}}
+Authorization: Bearer {{adminAccessToken}}
+
+### Create a catalogue model (Admin)
+POST {{baseUrl}}/api/v1/admin/device-models
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "brandId": "{{brandId}}",
+  "name": "Example Smartphone Pro",
+  "specifications": {
+    "display": "6.7 inch",
+    "storage": "256 GB"
+  }
+}
+
+### Update a catalogue model (Admin)
+PUT {{baseUrl}}/api/v1/admin/device-models/{{modelId}}
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "brandId": "{{brandId}}",
+  "name": "iPhone 15",
+  "specifications": {
+    "display": "6.1 inch"
+  }
+}
+
+### Delete an unused catalogue model (Admin; referenced models return 409)
+DELETE {{baseUrl}}/api/v1/admin/device-models/{{modelId}}
+Authorization: Bearer {{adminAccessToken}}
+
+### List pending suggestions (Admin)
+GET {{baseUrl}}/api/v1/admin/device-suggestions?status=Pending&page=1&pageSize=20
+Authorization: Bearer {{adminAccessToken}}
+
+### Approve a suggestion and add/link its catalogue model (Admin)
+POST {{baseUrl}}/api/v1/admin/device-suggestions/{{suggestionId}}/approve
+Authorization: Bearer {{adminAccessToken}}
+
+### Reject a suggestion (Admin)
+POST {{baseUrl}}/api/v1/admin/device-suggestions/{{suggestionId}}/reject
+Authorization: Bearer {{adminAccessToken}}

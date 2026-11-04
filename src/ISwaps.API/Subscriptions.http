@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:5009
+@accessToken = replace-with-access-token
+@planId = replace-with-plan-id-from-plans
+@paymentReference = replace-with-reference-from-initialize-response
+
+### List active subscription plans and server-configured prices
+GET {{baseUrl}}/api/v1/subscriptions/plans
+
+### Get the signed-in user's current subscription
+GET {{baseUrl}}/api/v1/subscriptions/me
+Authorization: ******
+
+### Initialize a one-time 30-day subscription purchase
+POST {{baseUrl}}/api/v1/subscriptions/initialize
+Authorization: ******
+Content-Type: application/json
+
+{
+  "planId": "{{planId}}",
+  "consentToAutoRenew": false
+}
+
+### Initialize with explicit consent to Paystack automatic renewal
+POST {{baseUrl}}/api/v1/subscriptions/initialize
+Authorization: ******
+Content-Type: application/json
+
+{
+  "planId": "{{planId}}",
+  "consentToAutoRenew": true
+}
+
+### Verify payment after checkout; redirects are not proof of payment
+POST {{baseUrl}}/api/v1/subscriptions/verify
+Authorization: ******
+Content-Type: application/json
+
+{
+  "reference": "{{paymentReference}}"
+}
+
+### Cancel automatic renewal; access remains until the current period ends
+POST {{baseUrl}}/api/v1/subscriptions/cancel-renewal
+Authorization: ******
+
+### Paystack webhook endpoint; configure this URL in the Paystack dashboard
+### Send only from Paystack with a valid x-paystack-signature header
+POST {{baseUrl}}/api/v1/webhooks/paystack
+Content-Type: application/json
+x-paystack-signature: replace-with-provider-signature
+
+{
+  "event": "charge.success",
+  "data": {
+    "reference": "{{paymentReference}}"
+  }
+}

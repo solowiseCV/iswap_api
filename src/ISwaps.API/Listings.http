@@ -1,0 +1,118 @@
+@baseUrl = http://localhost:5009
+@accessToken = replace-with-access-token
+@deviceModelId = replace-with-approved-device-model-id
+@brandId = replace-with-brand-id
+@listingId = replace-with-listing-id
+@imageId = replace-with-image-id
+@cloudinaryPublicId = replace-with-signed-public-id
+@cloudinaryVersion = 1730000000
+@cloudinarySignature = replace-with-upload-response-signature
+
+### Search active listings
+GET {{baseUrl}}/api/v1/listings?search=iPhone&state=Lagos&page=1&pageSize=20
+
+### Combine discovery filters and sort by lowest price
+GET {{baseUrl}}/api/v1/listings/search?brandId={{brandId}}&modelId={{deviceModelId}}&condition=Good&storage=128%20GB&state=Lagos&city=Ikeja&minimumPriceKobo=1000000&maximumPriceKobo=100000000&swapAvailable=true&sortOrder=PriceAscending&page=1&pageSize=20
+
+### Save or unsave a public listing
+POST {{baseUrl}}/api/v1/saved-listings/{{listingId}}
+Authorization: Bearer {{accessToken}}
+
+###
+DELETE {{baseUrl}}/api/v1/saved-listings/{{listingId}}
+Authorization: Bearer {{accessToken}}
+
+### List the signed-in user's saved, currently public listings
+GET {{baseUrl}}/api/v1/users/me/saved-listings?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### Get a listing (public when active; any status for its owner)
+GET {{baseUrl}}/api/v1/listings/{{listingId}}
+Authorization: Bearer {{accessToken}}
+
+### Create a draft listing (subscription not required)
+POST {{baseUrl}}/api/v1/listings
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "deviceModelId": "{{deviceModelId}}",
+  "intent": "SwapOrSell",
+  "condition": "Good",
+  "storage": "128 GB",
+  "colour": "Black",
+  "networkStatus": "Unlocked",
+  "batteryHealthPercentage": 88,
+  "askingPriceKobo": 85000000,
+  "description": "Well-maintained phone with no repairs.",
+  "state": "Lagos",
+  "city": "Ikeja",
+  "swapPreferences": []
+}
+
+### Update an owned draft or active listing
+PUT {{baseUrl}}/api/v1/listings/{{listingId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "deviceModelId": "{{deviceModelId}}",
+  "intent": "SellOnly",
+  "condition": "Good",
+  "storage": "128 GB",
+  "colour": "Black",
+  "networkStatus": "Unlocked",
+  "batteryHealthPercentage": 88,
+  "askingPriceKobo": 85000000,
+  "description": "Updated listing details.",
+  "state": "Lagos",
+  "city": "Ikeja",
+  "swapPreferences": []
+}
+
+### Publish a listing (requires active subscription)
+PATCH {{baseUrl}}/api/v1/listings/{{listingId}}/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "Active"
+}
+
+### Pause a listing
+PATCH {{baseUrl}}/api/v1/listings/{{listingId}}/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "Paused"
+}
+
+### View the signed-in user's listings, including drafts
+GET {{baseUrl}}/api/v1/users/me/listings?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### Request a listing-bound Cloudinary upload signature
+POST {{baseUrl}}/api/v1/listings/{{listingId}}/images/upload-signature
+Authorization: Bearer {{accessToken}}
+
+### Attach a file after uploading it directly to Cloudinary with the returned signature
+POST {{baseUrl}}/api/v1/listings/{{listingId}}/images
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "publicId": "{{cloudinaryPublicId}}",
+  "version": {{cloudinaryVersion}},
+  "signature": "{{cloudinarySignature}}",
+  "format": "webp",
+  "bytes": 1048576
+}
+
+### Delete an owned listing image
+DELETE {{baseUrl}}/api/v1/listings/{{listingId}}/images/{{imageId}}
+Authorization: Bearer {{accessToken}}
+
+### Remove a listing from discovery while retaining its history
+DELETE {{baseUrl}}/api/v1/listings/{{listingId}}
+Authorization: Bearer {{accessToken}}

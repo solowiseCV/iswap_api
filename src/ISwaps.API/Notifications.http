@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:5009
+@accessToken = replace-with-access-token
+@notificationId = replace-with-notification-id
+
+### List the signed-in user's notifications
+GET {{baseUrl}}/api/v1/notifications?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### Mark one notification as read
+PATCH {{baseUrl}}/api/v1/notifications/{{notificationId}}/read
+Authorization: Bearer {{accessToken}}
+
+### Mark all notifications as read (returns the number changed)
+PATCH {{baseUrl}}/api/v1/notifications/read-all
+Authorization: Bearer {{accessToken}}

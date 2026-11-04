@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:5009
+@accessToken = replace-with-access-token
+@listingId = replace-with-active-listing-id
+@recipientUserId = replace-with-listing-owner-id
+@conversationId = replace-with-conversation-id
+
+### Start or retrieve a conversation; only the initiator needs an active subscription
+POST {{baseUrl}}/api/v1/conversations
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "listingId": "{{listingId}}",
+  "recipientUserId": "{{recipientUserId}}"
+}
+
+### List conversations, including unread message counts
+GET {{baseUrl}}/api/v1/conversations?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### Get conversation context
+GET {{baseUrl}}/api/v1/conversations/{{conversationId}}
+Authorization: Bearer {{accessToken}}
+
+### Read chronological message history
+GET {{baseUrl}}/api/v1/conversations/{{conversationId}}/messages?page=1&pageSize=50
+Authorization: Bearer {{accessToken}}
+
+### Send a text-only message; the persisted message is also broadcast by SignalR
+POST {{baseUrl}}/api/v1/conversations/{{conversationId}}/messages
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "body": "Hello, is this listing still available?"
+}
+
+### Mark incoming messages as read
+PATCH {{baseUrl}}/api/v1/conversations/{{conversationId}}/read
+Authorization: Bearer {{accessToken}}
+
+### Report a conversation to moderation
+POST {{baseUrl}}/api/v1/conversations/{{conversationId}}/report
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "reason": "Inappropriate behavior",
+  "explanation": "Include relevant context for review."
+}
+
+### Block another user; existing history remains readable but message sending is disabled
+POST {{baseUrl}}/api/v1/users/{{recipientUserId}}/block
+Authorization: Bearer {{accessToken}}
+
+### Unblock another user
+DELETE {{baseUrl}}/api/v1/users/{{recipientUserId}}/block
+Authorization: Bearer {{accessToken}}
+
+### SignalR hub: {{baseUrl}}/hubs/chat
+### Authenticate with the same JWT bearer token, then invoke JoinConversation(conversationId).
+### Listen for ReceiveMessage and invoke SendMessage(conversationId, body).
+### Invoke LeaveConversation(conversationId) when leaving the chat.

@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:5009
+@adminToken = replace-with-admin-access-token
+@userId = 00000000-0000-0000-0000-000000000001
+@listingId = 00000000-0000-0000-0000-000000000002
+@reportId = 00000000-0000-0000-0000-000000000003
+@planId = 00000000-0000-0000-0000-000000000004
+
+### Search users
+GET {{baseUrl}}/api/v1/admin/users?search=example&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+### Filter disabled accounts
+GET {{baseUrl}}/api/v1/admin/users?isDisabled=true
+Authorization: Bearer {{adminToken}}
+
+### Disable a user
+PATCH {{baseUrl}}/api/v1/admin/users/{{userId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "isDisabled": true,
+  "reason": "Repeated policy violations."
+}
+
+### Search listings by status
+GET {{baseUrl}}/api/v1/admin/listings?search=phone&status=Active&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+### Suspend a listing
+PATCH {{baseUrl}}/api/v1/admin/listings/{{listingId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "action": "Suspend",
+  "reason": "The listing violates marketplace policy."
+}
+
+### Remove a listing
+PATCH {{baseUrl}}/api/v1/admin/listings/{{listingId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "action": "Remove",
+  "reason": "The listing contains prohibited content."
+}
+
+### List open reports
+GET {{baseUrl}}/api/v1/admin/reports?status=Open&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+### Start report review
+PATCH {{baseUrl}}/api/v1/admin/reports/{{reportId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "UnderReview",
+  "reason": "Reviewing the reported content."
+}
+
+### Resolve a report
+PATCH {{baseUrl}}/api/v1/admin/reports/{{reportId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "Resolved",
+  "reason": "The reported content was moderated."
+}
+
+### List subscriptions
+GET {{baseUrl}}/api/v1/admin/subscriptions?status=Active&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+### Inspect payment records (read-only)
+GET {{baseUrl}}/api/v1/admin/payments?status=Successful&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+### List subscription plans
+GET {{baseUrl}}/api/v1/admin/subscription-plans
+Authorization: Bearer {{adminToken}}
+
+### Update a subscription plan
+PUT {{baseUrl}}/api/v1/admin/subscription-plans/{{planId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "30-day access",
+  "amountKobo": 150000,
+  "durationDays": 30,
+  "isActive": true,
+  "reason": "Approved annual pricing review."
+}
+
+### Read dashboard statistics
+GET {{baseUrl}}/api/v1/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+### Read administrative audit entries
+GET {{baseUrl}}/api/v1/admin/audit-logs?targetType=Listing&page=1&pageSize=50
+Authorization: Bearer {{adminToken}}

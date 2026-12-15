@@ -179,6 +179,27 @@ public static class DatabaseConfiguration
             return connectionString;
         }
 
+        var databaseUrl = configuration["DATABASE_URL"];
+        if (!string.IsNullOrWhiteSpace(databaseUrl)
+            && Uri.TryCreate(databaseUrl, UriKind.Absolute, out var databaseUri)
+            && databaseUri.Scheme is "postgres" or "postgresql")
+        {
+            var usernamePassword = databaseUri.UserInfo.Split(':', 2);
+            if (usernamePassword.Length == 2)
+            {
+                var databaseName = databaseUri.AbsolutePath.Trim('/');
+                return new NpgsqlConnectionStringBuilder
+                {
+                    Host = databaseUri.Host,
+                    Port = databaseUri.IsDefaultPort ? 5432 : databaseUri.Port,
+                    Database = Uri.UnescapeDataString(databaseName),
+                    Username = Uri.UnescapeDataString(usernamePassword[0]),
+                    Password = Uri.UnescapeDataString(usernamePassword[1]),
+                    SslMode = SslMode.Require
+                }.ConnectionString;
+            }
+        }
+
         var database = configuration["POSTGRES_DB"];
         var username = configuration["POSTGRES_USER"];
         var password = configuration["POSTGRES_PASSWORD"];

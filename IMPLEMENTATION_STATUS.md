@@ -7,6 +7,7 @@ Phase 12 — Hardening, observability and production readiness
 In progress
 
 ## Completed work
+- Added Render Blueprint deployment configuration for the API and Next.js frontend, Docker artifacts, database `DATABASE_URL` parsing, migration pre-deployment bundling, health checks, and deployment environment documentation.
 - Added an idempotent development-only listing seeder with four Unsplash-backed iPhone mock listings (iPhone 17 Pro, iPhone 16 Pro, iPhone 6, and iPhone 11 Pro). Mock records are created through the real domain and EF entities and appear through public listing APIs in Development.
 - Phase 1 complete: .NET 8 solution, Clean Architecture boundaries, PostgreSQL configuration, API error handling, logging, Swagger, health checks, and setup documentation.
 - Phase 2 complete: domain model, EF Core mappings, initial migration, PostgreSQL constraints, nine seeded brands/models, schema documentation, and 10 passing tests.

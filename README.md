@@ -40,6 +40,19 @@ The repository pins the .NET 8 SDK feature band in `global.json`.
 
 In Development, Swagger UI is available at `http://localhost:5009/swagger` when using the included `http` launch profile.
 
+## Render deployment
+
+The repository includes [render.yaml](../render.yaml), an API Dockerfile, and a Next.js Dockerfile for automatic blueprint deployments.
+
+1. Push the repository to GitHub and create a Render Blueprint from the repository.
+2. When prompted, set `DATABASE_URL` to the Render PostgreSQL external or internal connection URL as a secret environment variable.
+3. Keep `JWT_SIGNING_KEY` and `SESSION_COOKIE_SECRET` as generated secrets; never set them to committed values.
+4. Update `AllowedHosts`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL`, `JWT_ISSUER`, `API_BASE_URL`, and `PAYSTACK_CALLBACK_URL` if the Render service names or custom domains differ.
+5. Add SMTP, Cloudinary, and Paystack variables only before enabling those integrations.
+6. Render runs the EF migration bundle through `preDeployCommand` before starting the API.
+
+The API Docker image also enforces the production environment and listens on port `10000`. The Next.js Docker image runs the standalone server on the same internal Render port.
+
 ## Health endpoints
 
 - `GET /health/live` reports whether the API process is running.

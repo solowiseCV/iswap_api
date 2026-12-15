@@ -1,52 +1,36 @@
 using ISwaps.Application.Abstractions.Conversations;
 using ISwaps.Domain.Entities;
 using ISwaps.Domain.Enums;
-using ISwaps.Infrastructure.Conversations;
 using ISwaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace ISwaps.Infrastructure.Conversations;
 
-public sealed class ConversationService(
-    AppDbContext dbContext,
-    ConversationRateLimiter rateLimiter) : IConversationService
+public sealed class ConversationService( AppDbContext dbContext, ConversationRateLimiter rateLimiter) : IConversationService
 {
     private readonly AppDbContext _dbContext = dbContext;
 
-    public async Task<ConversationResult<ConversationItem>> CreateAsync(
-        Guid initiatorUserId,
-        Guid listingId,
-        Guid recipientUserId,
-        CancellationToken cancellationToken)
+    public async Task<ConversationResult<ConversationItem>> CreateAsync( Guid initiatorUserId, Guid listingId, Guid recipientUserId, CancellationToken cancellationToken)
     {
         if (initiatorUserId == Guid.Empty
             || listingId == Guid.Empty
             || recipientUserId == Guid.Empty
             || initiatorUserId == recipientUserId)
         {
-            return Failure<ConversationItem>(
-                ConversationOperationStatus.InvalidInput,
-                "InvalidConversation",
-                "A conversation requires a listing and a different recipient.");
+            return Failure<ConversationItem>( ConversationOperationStatus.InvalidInput,"InvalidConversation","A conversation requires a listing and a different recipient.");
         }
 
-        var initiatorIsEligible = await _dbContext.Users
-            .AsNoTracking()
-            .AnyAsync(user => user.Id == initiatorUserId
+        var initiatorIsEligible = await _dbContext.Users.AsNoTracking().AnyAsync(user => user.Id == initiatorUserId
                 && !user.IsDisabled
                 && user.EmailConfirmed,
                 cancellationToken);
         if (!initiatorIsEligible)
         {
-            return Failure<ConversationItem>(
-                ConversationOperationStatus.Forbidden,
-                "AccountNotEligible",
-                "A confirmed, enabled account is required to start a conversation.");
+            return Failure<ConversationItem>( ConversationOperationStatus.Forbidden, "AccountNotEligible", "A confirmed, enabled account is required to start a conversation.");
         }
 
         var now = DateTimeOffset.UtcNow;
-        var hasActiveSubscription = await _dbContext.Subscriptions
-            .AsNoTracking()
+        var hasActiveSubscription = await _dbContext.Subscriptions.AsNoTracking()
             .AnyAsync(subscription => subscription.UserId == initiatorUserId
                 && (subscription.Status == SubscriptionStatus.Active
                     || subscription.Status == SubscriptionStatus.PastDue)

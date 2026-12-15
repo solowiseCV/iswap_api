@@ -40,8 +40,7 @@ public sealed class DeviceCatalogueService(AppDbContext dbContext) : IDeviceCata
             .Select(brand => new DeviceBrandItem(brand.Id, brand.Name, brand.Slug, brand.IsActive))
             .ToArrayAsync(cancellationToken);
 
-        return CatalogueResult<CataloguePage<DeviceBrandItem>>.Success(
-            new CataloguePage<DeviceBrandItem>(items, page, pageSize, totalCount));
+        return CatalogueResult<CataloguePage<DeviceBrandItem>>.Success(new CataloguePage<DeviceBrandItem>(items, page, pageSize, totalCount));
     }
 
     public async Task<CatalogueResult<CataloguePage<DeviceBrandItem>>> GetAdminBrandsAsync(
@@ -83,8 +82,7 @@ public sealed class DeviceCatalogueService(AppDbContext dbContext) : IDeviceCata
             .AsNoTracking()
             .SingleOrDefaultAsync(candidate => candidate.Id == brandId, cancellationToken);
 
-        return brand is null
-            ? CatalogueResult<DeviceBrandItem>.Failure(CatalogueOperationStatus.NotFound)
+        return brand is null ? CatalogueResult<DeviceBrandItem>.Failure(CatalogueOperationStatus.NotFound)
             : CatalogueResult<DeviceBrandItem>.Success(ToItem(brand));
     }
 
@@ -102,7 +100,7 @@ public sealed class DeviceCatalogueService(AppDbContext dbContext) : IDeviceCata
 
         var models = from model in _dbContext.DeviceModels.AsNoTracking()
                      join brand in _dbContext.DeviceBrands.AsNoTracking()
-                         on model.BrandId equals brand.Id
+                           on model.BrandId equals brand.Id
                      where brand.IsActive
                      select new { Model = model, Brand = brand };
 

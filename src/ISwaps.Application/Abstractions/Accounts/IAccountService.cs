@@ -24,7 +24,7 @@ public interface IAccountService
 
     Task<AccountOperationResult<bool>> VerifyEmailAsync(
         string email,
-        string token,
+        string code,
         CancellationToken cancellationToken);
 
     Task<AccountOperationResult<bool>> ResendEmailVerificationAsync(

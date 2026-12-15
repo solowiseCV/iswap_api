@@ -26,7 +26,8 @@ public sealed partial class AccountService(
         string? phoneNumber,
         CancellationToken cancellationToken)
     {
-        var normalizedEmail = email.Trim();
+        var normalizedEmail = email.Trim(); 
+
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         var user = new ApplicationUser
@@ -40,6 +41,7 @@ public sealed partial class AccountService(
         };
 
         var creation = await _userManager.CreateAsync(user, password);
+         
         if (!creation.Succeeded)
         {
             await transaction.RollbackAsync(cancellationToken);
@@ -59,27 +61,21 @@ public sealed partial class AccountService(
         await SendEmailVerificationAsync(user, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return AccountOperationResult<RegisteredAccount>.Success(
-            new RegisteredAccount(user.Id, normalizedEmail));
+        return AccountOperationResult<RegisteredAccount>.Success(new RegisteredAccount(user.Id, normalizedEmail));
     }
 
-    public async Task<AccountOperationResult<AuthenticatedAccount>> LoginAsync(
-        string email,
-        string password,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<AuthenticatedAccount>> LoginAsync(string email,string password,CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByEmailAsync(email.Trim());
         if (user is null || await _userManager.IsLockedOutAsync(user))
         {
-            return AccountOperationResult<AuthenticatedAccount>.Failure(
-                AccountOperationStatus.InvalidCredentials);
+            return AccountOperationResult<AuthenticatedAccount>.Failure(AccountOperationStatus.InvalidCredentials);
         }
 
         if (!await _userManager.CheckPasswordAsync(user, password))
-        {
+        { 
             await _userManager.AccessFailedAsync(user);
-            return AccountOperationResult<AuthenticatedAccount>.Failure(
-                AccountOperationStatus.InvalidCredentials);
+            return AccountOperationResult<AuthenticatedAccount>.Failure(AccountOperationStatus.InvalidCredentials);
         }
 
         await _userManager.ResetAccessFailedCountAsync(user);
@@ -91,27 +87,23 @@ public sealed partial class AccountService(
 
         if (!user.EmailConfirmed)
         {
-            return AccountOperationResult<AuthenticatedAccount>.Failure(
-                AccountOperationStatus.EmailNotConfirmed);
+            return AccountOperationResult<AuthenticatedAccount>.Failure( AccountOperationStatus.EmailNotConfirmed);
         }
-
         var token = await CreateSessionAsync(user, Guid.NewGuid(), cancellationToken);
         return AccountOperationResult<AuthenticatedAccount>.Success(token);
     }
 
-    public async Task<AccountOperationResult<AuthenticatedAccount>> RefreshAsync(
-        string refreshToken,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<AuthenticatedAccount>> RefreshAsync( string refreshToken, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(refreshToken))
         {
             return AccountOperationResult<AuthenticatedAccount>.Failure(AccountOperationStatus.InvalidToken);
         }
 
+
         var tokenHash = JwtTokenService.HashRefreshToken(refreshToken);
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var storedToken = await _dbContext.RefreshTokens
-            .SingleOrDefaultAsync(token => token.TokenHash == tokenHash, cancellationToken);
+        var storedToken = await _dbContext.RefreshTokens.SingleOrDefaultAsync(token => token.TokenHash == tokenHash, cancellationToken);
 
         if (storedToken is null)
         {
@@ -134,6 +126,7 @@ public sealed partial class AccountService(
         }
 
         var user = await _userManager.FindByIdAsync(storedToken.UserId.ToString());
+       
         if (user is null || user.IsDisabled || !user.EmailConfirmed)
         {
             await RevokeFamilyAsync(storedToken.FamilyId, cancellationToken);
@@ -173,9 +166,7 @@ public sealed partial class AccountService(
             replacement.ExpiresAt));
     }
 
-    public async Task<AccountOperationResult<bool>> LogoutAsync(
-        string refreshToken,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<bool>> LogoutAsync(string refreshToken, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(refreshToken))
         {
@@ -183,8 +174,7 @@ public sealed partial class AccountService(
         }
 
         var tokenHash = JwtTokenService.HashRefreshToken(refreshToken);
-        var storedToken = await _dbContext.RefreshTokens
-            .SingleOrDefaultAsync(token => token.TokenHash == tokenHash, cancellationToken);
+        var storedToken = await _dbContext.RefreshTokens.SingleOrDefaultAsync(token => token.TokenHash == tokenHash, cancellationToken);
 
         if (storedToken is not null)
         {
@@ -194,26 +184,24 @@ public sealed partial class AccountService(
         return AccountOperationResult<bool>.Success(true);
     }
 
-    public async Task<AccountOperationResult<bool>> VerifyEmailAsync(
-        string email,
-        string token,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<bool>> VerifyEmailAsync(string email,string code,CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByEmailAsync(email.Trim());
-        if (user is null || user.IsDisabled || string.IsNullOrWhiteSpace(token))
+        if (user is null
+            || user.IsDisabled
+            || string.IsNullOrEmpty(code)
+            || code.Length != 6
+            || !code.All(char.IsAsciiDigit))
         {
             return AccountOperationResult<bool>.Failure(AccountOperationStatus.InvalidToken);
         }
 
-        var result = await _userManager.ConfirmEmailAsync(user, DecodeToken(token));
-        return result.Succeeded
-            ? AccountOperationResult<bool>.Success(true)
+        var result = await _userManager.ConfirmEmailAsync(user, code);
+        return result.Succeeded ? AccountOperationResult<bool>.Success(true)
             : AccountOperationResult<bool>.Failure(AccountOperationStatus.InvalidToken, ToErrors(result.Errors));
     }
 
-    public async Task<AccountOperationResult<bool>> ResendEmailVerificationAsync(
-        string email,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<bool>> ResendEmailVerificationAsync(string email,CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByEmailAsync(email.Trim());
         if (user is not null && !user.EmailConfirmed && !user.IsDisabled)
@@ -224,9 +212,7 @@ public sealed partial class AccountService(
         return AccountOperationResult<bool>.Success(true);
     }
 
-    public async Task<AccountOperationResult<bool>> ForgotPasswordAsync(
-        string email,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<bool>> ForgotPasswordAsync( string email, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByEmailAsync(email.Trim());
         if (user is not null && user.EmailConfirmed && !user.IsDisabled)
@@ -242,13 +228,10 @@ public sealed partial class AccountService(
         return AccountOperationResult<bool>.Success(true);
     }
 
-    public async Task<AccountOperationResult<bool>> ResetPasswordAsync(
-        string email,
-        string token,
-        string newPassword,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<bool>> ResetPasswordAsync(string email,string token,string newPassword, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByEmailAsync(email.Trim());
+
         if (user is null || user.IsDisabled || string.IsNullOrWhiteSpace(token))
         {
             return AccountOperationResult<bool>.Failure(AccountOperationStatus.InvalidToken);
@@ -266,7 +249,7 @@ public sealed partial class AccountService(
         await _emailSender.SendEmailVerificationAsync(
             user.Email!,
             await GetDisplayNameAsync(user.Id, cancellationToken),
-            EncodeToken(token),
+            token,
             cancellationToken);
     }
 

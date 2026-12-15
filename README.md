@@ -67,9 +67,26 @@ Public clients can search active brands and models using the paginated device ca
 
 Brand/model maintenance and suggestion review require the ASP.NET Identity `Admin` role. The `DeviceCatalogueAdminRole` migration seeds this role. To bootstrap the first administrator, set `ADMIN_BOOTSTRAP_EMAIL` in the deployment environment (or the ignored local `.env`) to the address of an existing, email-confirmed account, apply migrations, and restart the API. If the account does not exist or is not yet email-confirmed, the API logs a warning and skips assignment; restart after the account is confirmed. Sign in again after role assignment to receive a JWT with the Admin role claim. There is no public role-promotion endpoint.
 
-## Development email delivery
+## Email delivery
 
-The development-only fake email sender logs verification and password-reset tokens so they can be submitted to the corresponding API endpoints locally. Treat development logs as sensitive and do not use this sender outside local development. A production email provider must be selected and configured before enabling these account workflows in production.
+Configure an SMTP relay to send real verification and password-reset emails. When SMTP settings are present, the SMTP sender is used in both Development and production. Email verification messages contain a six-digit code (not a link); password-reset messages contain a link back to the frontend. In Development only, when SMTP settings are not present, the development sender logs the verification code or password-reset token for local manual testing. Production without SMTP remains unconfigured and account email operations fail; do not expose development codes or tokens in production.
+
+Set these values in the ignored local `.env` or deployment environment. Keep credentials in a secret manager in deployed environments:
+
+```dotenv
+EMAIL_SMTP_HOST=smtp.resend.com
+EMAIL_SMTP_PORT=587
+EMAIL_SMTP_ENABLE_SSL=true
+EMAIL_SMTP_USERNAME=your-smtp-username
+EMAIL_SMTP_PASSWORD=your-smtp-password
+EMAIL_FROM_ADDRESS=accounts@example.com
+EMAIL_FROM_NAME=iSwaps
+FRONTEND_BASE_URL=https://www.example.com
+```
+
+`EMAIL_SMTP_USERNAME` and `EMAIL_SMTP_PASSWORD` must be provided together; they may both be omitted for a relay that authenticates by network policy. The default port is 587 with STARTTLS enabled. `FRONTEND_BASE_URL` must be the absolute public origin of the frontend; the sender builds `/reset-password` links from that origin. Verification codes are six digits and expire according to the email token provider's validity window. Verify domain ownership and configure SPF, DKIM, and DMARC with the selected mail provider before production use. If sending fails, the API request returns an error; check the API logs and provider delivery logs.
+
+The SMTP sender uses STARTTLS, so use port 587; implicit TLS on port 465 is not supported. In Development, `EMAIL_LOG_VERIFICATION_CODE=true` also prints sent verification codes to the API terminal for testing. The API refuses to start with this option enabled outside Development; keep it disabled in production.
 
 Phone numbers are optional profile data and are not verified or used to gate listing or conversation access, per the product-owner decision. Public profiles never return phone numbers or email addresses.
 
@@ -82,6 +99,8 @@ To enable image uploads, configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`
 See [src/ISwaps.API/Listings.http](src/ISwaps.API/Listings.http) for request examples.
 
 Public discovery supports combined brand/model, state/city, intent, condition, storage, price-range, and swap-availability filters, with stable newest or price ordering. Location filtering uses state and city only. Signed-in users can save currently public listings and privately page through saved listings; unavailable listings are hidden from discovery and saved-list responses.
+
+Listing create/update and listing responses also support structured `conditionDisclosure` data: fault-check status and categorized faults, repair-history status and categorized repair entries, and included-accessory selections. Existing listings are migrated as `NotFullyChecked` / `Unknown`; older clients that omit the object preserve existing disclosures on update and receive the unknown defaults for new drafts. New clients should submit the structured object rather than placing condition facts in `description`. See [src/ISwaps.API/Listings.http](src/ISwaps.API/Listings.http) for payload examples.
 
 ## Swap preferences and matching
 

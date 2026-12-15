@@ -2,9 +2,7 @@ using System.Diagnostics;
 
 namespace ISwaps.API.Middleware;
 
-public sealed class CorrelationIdMiddleware(
-    RequestDelegate next,
-    ILogger<CorrelationIdMiddleware> logger)
+public sealed class CorrelationIdMiddleware( RequestDelegate next, ILogger<CorrelationIdMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
     {

@@ -21,7 +21,8 @@ public sealed class Listing : Entity
         long? askingPriceKobo,
         string description,
         string state,
-        string city)
+        string city,
+        ListingConditionDisclosure? conditionDisclosure = null)
     {
         if (ownerId == Guid.Empty || deviceModelId == Guid.Empty)
         {
@@ -50,6 +51,7 @@ public sealed class Listing : Entity
         Description = Required(description, nameof(description), 4000);
         State = Required(state, nameof(state), 100);
         City = Required(city, nameof(city), 100);
+        ConditionDisclosure = conditionDisclosure ?? ListingConditionDisclosure.Unknown;
         Status = ListingStatus.Draft;
     }
 
@@ -63,6 +65,7 @@ public sealed class Listing : Entity
     public int? BatteryHealthPercentage { get; private set; }
     public long? AskingPriceKobo { get; private set; }
     public string Description { get; private set; } = null!;
+    public ListingConditionDisclosure ConditionDisclosure { get; private set; } = ListingConditionDisclosure.Unknown;
     public string State { get; private set; } = null!;
     public string City { get; private set; } = null!;
     public ListingStatus Status { get; private set; }
@@ -82,7 +85,8 @@ public sealed class Listing : Entity
         long? askingPriceKobo,
         string description,
         string state,
-        string city)
+        string city,
+        ListingConditionDisclosure? conditionDisclosure = null)
     {
         if (deviceModelId == Guid.Empty)
         {
@@ -110,6 +114,10 @@ public sealed class Listing : Entity
         Description = Required(description, nameof(description), 4000);
         State = Required(state, nameof(state), 100);
         City = Required(city, nameof(city), 100);
+        if (conditionDisclosure is not null)
+        {
+            ConditionDisclosure = conditionDisclosure;
+        }
         MarkUpdated();
     }
 

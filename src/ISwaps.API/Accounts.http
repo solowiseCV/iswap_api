@@ -3,7 +3,8 @@
 @password = Replace-With-Strong-Password-123!
 @accessToken = replace-with-access-token
 @refreshToken = replace-with-refresh-token
-@emailToken = replace-with-development-email-token
+@emailCode = replace-with-six-digit-email-code
+@passwordResetToken = replace-with-development-password-reset-token
 @userId = 00000000-0000-0000-0000-000000000000
 
 ### Register (phone number is optional and is never verified)
@@ -16,13 +17,13 @@ Content-Type: application/json
   "password": "{{password}}"
 }
 
-### Verify email (use the token from the local development email log)
+### Verify email (use the six-digit code from the email)
 POST {{baseUrl}}/api/v1/auth/verify-email
 Content-Type: application/json
 
 {
   "email": "{{email}}",
-  "token": "{{emailToken}}"
+  "code": "{{emailCode}}"
 }
 
 ### Resend email verification
@@ -72,7 +73,7 @@ Content-Type: application/json
 
 {
   "email": "{{email}}",
-  "token": "{{emailToken}}",
+  "token": "{{passwordResetToken}}",
   "newPassword": "Replacement-Password-456!"
 }
 

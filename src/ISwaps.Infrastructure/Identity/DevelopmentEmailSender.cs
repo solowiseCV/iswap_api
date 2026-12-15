@@ -8,14 +8,14 @@ public sealed class DevelopmentEmailSender(ILogger<DevelopmentEmailSender> logge
     public Task SendEmailVerificationAsync(
         string email,
         string displayName,
-        string verificationToken,
+        string verificationCode,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         logger.LogInformation(
-            "Development-only email verification token for {Email}: {Token}",
+            "Development-only email verification code for {Email}: {Code}",
             email,
-            verificationToken);
+            verificationCode);
         return Task.CompletedTask;
     }
 

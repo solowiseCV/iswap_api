@@ -3,8 +3,6 @@ using ISwaps.Application.Abstractions.Admin;
 using ISwaps.Domain.Enums;
 
 namespace ISwaps.API.Contracts;
-
-/// <summary>Changes whether an account is permitted to use the marketplace.</summary>
 public sealed record SetAdminUserStatusRequest
 {
     public required bool IsDisabled { get; init; }
@@ -13,7 +11,7 @@ public sealed record SetAdminUserStatusRequest
     public required string Reason { get; init; }
 }
 
-/// <summary>Suspends or removes a listing as a moderation action.</summary>
+
 public sealed record ModerateAdminListingRequest
 {
     public required AdminListingAction Action { get; init; }
@@ -22,7 +20,6 @@ public sealed record ModerateAdminListingRequest
     public required string Reason { get; init; }
 }
 
-/// <summary>Moves a report into review, resolves it, or dismisses it.</summary>
 public sealed record UpdateAdminReportRequest
 {
     public required ReportStatus Status { get; init; }
@@ -31,7 +28,6 @@ public sealed record UpdateAdminReportRequest
     public required string Reason { get; init; }
 }
 
-/// <summary>Updates subscription plan pricing, duration, name, or availability.</summary>
 public sealed record UpdateAdminSubscriptionPlanRequest
 {
     [Required, MinLength(1), MaxLength(100)]
@@ -49,14 +45,13 @@ public sealed record UpdateAdminSubscriptionPlanRequest
     public required string Reason { get; init; }
 }
 
-/// <summary>A page of administrator results with pagination metadata.</summary>
 public sealed record AdminPagedResponse<T>(
     IReadOnlyList<T> Items,
     int Page,
     int PageSize,
     int TotalCount);
 
-/// <summary>An account record displayed to administrators.</summary>
+
 public sealed record AdminUserResponse(
     Guid Id,
     string Email,
@@ -65,7 +60,6 @@ public sealed record AdminUserResponse(
     bool IsDisabled,
     DateTimeOffset? CreatedAt);
 
-/// <summary>A listing record displayed for moderation.</summary>
 public sealed record AdminListingResponse(
     Guid Id,
     Guid OwnerId,
@@ -83,7 +77,6 @@ public sealed record AdminListingResponse(
     DateTimeOffset? PublishedAt,
     DateTimeOffset? ExpiresAt);
 
-/// <summary>A report and the target details available for moderator review.</summary>
 public sealed record AdminReportResponse(
     Guid Id,
     Guid ReporterUserId,
@@ -101,7 +94,7 @@ public sealed record AdminReportResponse(
     DateTimeOffset CreatedAt,
     DateTimeOffset? ResolvedAt);
 
-/// <summary>A subscription record displayed to administrators.</summary>
+
 public sealed record AdminSubscriptionResponse(
     Guid Id,
     Guid UserId,
@@ -114,7 +107,7 @@ public sealed record AdminSubscriptionResponse(
     bool AutoRenewEnabled,
     DateTimeOffset CreatedAt);
 
-/// <summary>A read-only payment record displayed for transaction inspection.</summary>
+
 public sealed record AdminPaymentResponse(
     Guid Id,
     Guid UserId,
@@ -129,7 +122,6 @@ public sealed record AdminPaymentResponse(
     DateTimeOffset CreatedAt,
     DateTimeOffset? VerifiedAt);
 
-/// <summary>A subscription plan configuration.</summary>
 public sealed record AdminSubscriptionPlanResponse(
     Guid Id,
     string Name,
@@ -137,7 +129,6 @@ public sealed record AdminSubscriptionPlanResponse(
     int DurationDays,
     bool IsActive);
 
-/// <summary>Aggregate operational counts for the administrator dashboard.</summary>
 public sealed record AdminDashboardResponse(
     int TotalUsers,
     int DisabledUsers,
@@ -148,7 +139,6 @@ public sealed record AdminDashboardResponse(
     int SuccessfulPayments,
     long SuccessfulPaymentAmountKobo);
 
-/// <summary>A recorded administrative action.</summary>
 public sealed record AdminAuditLogResponse(
     Guid Id,
     Guid ActorUserId,

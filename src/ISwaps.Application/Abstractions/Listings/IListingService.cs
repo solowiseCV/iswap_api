@@ -1,4 +1,5 @@
 using ISwaps.Domain.Enums;
+using ISwaps.Domain.Entities;
 
 namespace ISwaps.Application.Abstractions.Listings;
 
@@ -17,6 +18,7 @@ public interface IListingService
         string description,
         string state,
         string city,
+        ListingConditionDisclosure? conditionDisclosure,
         IReadOnlyList<ListingPreferenceInput> swapPreferences,
         CancellationToken cancellationToken);
 
@@ -78,6 +80,7 @@ public interface IListingService
         string description,
         string state,
         string city,
+        ListingConditionDisclosure? conditionDisclosure,
         IReadOnlyList<ListingPreferenceInput> swapPreferences,
         CancellationToken cancellationToken);
 

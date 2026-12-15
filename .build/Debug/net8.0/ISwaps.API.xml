@@ -1,0 +1,386 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ISwaps.API</name>
+    </assembly>
+    <members>
+        <member name="T:ISwaps.API.Contracts.CreateConversationRequest">
+            <summary>Starts a conversation with the owner of the selected listing.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.SendConversationMessageRequest">
+            <summary>Creates a text-only conversation message.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ReportConversationRequest">
+            <summary>Reports a conversation and its other participant for moderation review.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ConversationResponse">
+            <summary>Conversation details visible to one of its participants.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ConversationResponse.#ctor(System.Guid,System.Guid,System.Guid,System.String,System.String,System.String,System.DateTimeOffset,System.Int32)">
+            <summary>Conversation details visible to one of its participants.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ConversationMessageResponse">
+            <summary>A persisted text message and its read status.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ConversationMessageResponse.#ctor(System.Guid,System.Guid,System.Guid,System.String,System.DateTimeOffset,System.Nullable{System.DateTimeOffset})">
+            <summary>A persisted text message and its read status.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ConversationPageResponse`1">
+            <summary>A paginated collection of conversation or message results.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ConversationPageResponse`1.#ctor(System.Collections.Generic.IReadOnlyList{`0},System.Int32,System.Int32,System.Int32)">
+            <summary>A paginated collection of conversation or message results.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ConversationReadReceiptResponse">
+            <summary>Describes how many incoming messages were marked as read.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ConversationReadReceiptResponse.#ctor(System.Int32)">
+            <summary>Describes how many incoming messages were marked as read.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.CreateDeviceBrandRequest">
+            <summary>Creates a catalogue brand.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.UpdateDeviceBrandRequest">
+            <summary>Updates a catalogue brand's name and visibility.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.CreateDeviceModelRequest">
+            <summary>Creates a device model in the approved catalogue.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.UpdateDeviceModelRequest">
+            <summary>Updates a device model in the approved catalogue.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.CreateDeviceModelSuggestionRequest">
+            <summary>Suggests a missing device model for an existing brand.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.PagedResponse`1">
+            <summary>A page of results and pagination metadata.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.PagedResponse`1.#ctor(System.Collections.Generic.IReadOnlyList{`0},System.Int32,System.Int32,System.Int32)">
+            <summary>A page of results and pagination metadata.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.DeviceBrandResponse">
+            <summary>A manufacturer in the device catalogue.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.DeviceBrandResponse.#ctor(System.Guid,System.String,System.String,System.Boolean)">
+            <summary>A manufacturer in the device catalogue.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.DeviceModelResponse">
+            <summary>A device model in the approved catalogue.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.DeviceModelResponse.#ctor(System.Guid,System.Guid,System.String,System.String,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>A device model in the approved catalogue.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.DeviceModelSuggestionResponse">
+            <summary>A user-submitted device model awaiting or having completed review.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.DeviceModelSuggestionResponse.#ctor(System.Guid,System.Guid,System.String,System.String,System.Guid,ISwaps.Domain.Enums.DeviceModelSuggestionStatus,System.Nullable{System.Guid},System.Nullable{System.Guid},System.DateTimeOffset,System.Nullable{System.DateTimeOffset})">
+            <summary>A user-submitted device model awaiting or having completed review.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ListingPreferenceRequest">
+            <summary>Defines a desired device and terms for a swap.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.CreateListingRequest">
+            <summary>Creates a smartphone listing in draft status.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.UpdateListingRequest">
+            <summary>Updates listing details and its swap preferences.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ChangeListingStatusRequest">
+            <summary>Changes a listing's lifecycle status.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.AttachListingImageRequest">
+            <summary>Confirms a direct Cloudinary upload before attaching it to a listing.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ListingPageResponse`1">
+            <summary>A page of listings with pagination metadata.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ListingPageResponse`1.#ctor(System.Collections.Generic.IReadOnlyList{`0},System.Int32,System.Int32,System.Int32)">
+            <summary>A page of listings with pagination metadata.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ListingResponse">
+            <summary>A listing visible to its owner or in public discovery.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ListingResponse.#ctor(System.Guid,System.Guid,System.Guid,System.String,System.String,ISwaps.Domain.Enums.ListingIntent,ISwaps.Domain.Enums.DeviceCondition,System.String,System.String,ISwaps.Domain.Enums.NetworkStatus,System.Nullable{System.Int32},System.Nullable{System.Int64},System.String,System.String,System.String,ISwaps.Domain.Enums.ListingStatus,System.DateTimeOffset,System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Collections.Generic.IReadOnlyList{ISwaps.API.Contracts.ListingImageResponse},System.Collections.Generic.IReadOnlyList{ISwaps.API.Contracts.ListingPreferenceResponse},ISwaps.Domain.Entities.ListingConditionDisclosure)">
+            <summary>A listing visible to its owner or in public discovery.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ConditionDisclosureRequest">
+            <summary>Structured fault, repair-history, and included-accessory disclosure for a listed phone.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ListingImageResponse">
+            <summary>An image attached to a listing.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ListingImageResponse.#ctor(System.Guid,System.String,System.Int32)">
+            <summary>An image attached to a listing.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ListingPreferenceResponse">
+            <summary>A desired device and swap terms for a listing.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ListingPreferenceResponse.#ctor(System.Guid,System.Nullable{System.Guid},System.Nullable{System.Guid},System.String,System.Nullable{ISwaps.Domain.Enums.DeviceCondition},System.Nullable{System.Int64},System.Nullable{System.Int64},System.String)">
+            <summary>A desired device and swap terms for a listing.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.SwapMatchResponse">
+            <summary>A compatible public listing and its swap compatibility classification.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.SwapMatchResponse.#ctor(System.Guid,System.Guid,System.String,System.String,ISwaps.Domain.Enums.ListingIntent,ISwaps.Domain.Enums.DeviceCondition,System.String,System.String,System.String,System.Nullable{System.Int64},ISwaps.Application.Abstractions.Listings.SwapMatchCategory,System.Int32)">
+            <summary>A compatible public listing and its swap compatibility classification.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.ListingImageUploadSignatureResponse">
+            <summary>Fields used by a client to upload an image directly to Cloudinary.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.ListingImageUploadSignatureResponse.#ctor(System.String,System.String,System.String,System.Int64,System.String,System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Int64)">
+            <summary>Fields used by a client to upload an image directly to Cloudinary.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.SubscriptionPlanResponse">
+            <summary>Describes a subscription plan available for purchase.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.SubscriptionPlanResponse.#ctor(System.Guid,System.String,System.Int64,System.String,System.Int32)">
+            <summary>Describes a subscription plan available for purchase.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.CurrentSubscriptionResponse">
+            <summary>Describes the signed-in user's current subscription.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.CurrentSubscriptionResponse.#ctor(System.Guid,System.String,System.Int64,System.String,System.String,System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset},System.Boolean,System.Nullable{System.DateTimeOffset})">
+            <summary>Describes the signed-in user's current subscription.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.InitializeSubscriptionRequest">
+            <summary>Initializes a Paystack payment for a subscription plan.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.InitializeSubscriptionResponse">
+            <summary>Contains the Paystack checkout URL and the server-generated payment reference.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.InitializeSubscriptionResponse.#ctor(System.String,System.String)">
+            <summary>Contains the Paystack checkout URL and the server-generated payment reference.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.VerifySubscriptionPaymentRequest">
+            <summary>Requests server-side verification of a Paystack transaction.</summary>
+        </member>
+        <member name="T:ISwaps.API.Contracts.VerifySubscriptionPaymentResponse">
+            <summary>Describes the verified payment and activated subscription period.</summary>
+        </member>
+        <member name="M:ISwaps.API.Contracts.VerifySubscriptionPaymentResponse.#ctor(System.String,System.String,System.Nullable{System.DateTimeOffset},System.Nullable{System.DateTimeOffset})">
+            <summary>Describes the verified payment and activated subscription period.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceBrandsController.GetAll(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists all brands, including inactive brands.</summary> 
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceBrandsController.GetById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets a brand, including inactive brands.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceBrandsController.Create(ISwaps.API.Contracts.CreateDeviceBrandRequest,System.Threading.CancellationToken)">
+            <summary>Creates a brand.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceBrandsController.Update(System.Guid,ISwaps.API.Contracts.UpdateDeviceBrandRequest,System.Threading.CancellationToken)">
+            <summary>Updates a brand's name and active state.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceBrandsController.Delete(System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes an unused brand.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceModelsController.GetAll(System.Nullable{System.Guid},System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists all catalogue models, including those under inactive brands.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceModelsController.GetById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets a catalogue model, including models under inactive brands.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceModelsController.Create(ISwaps.API.Contracts.CreateDeviceModelRequest,System.Threading.CancellationToken)">
+            <summary>Adds a model to the approved catalogue.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceModelsController.Update(System.Guid,ISwaps.API.Contracts.UpdateDeviceModelRequest,System.Threading.CancellationToken)">
+            <summary>Updates a catalogue model.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceModelsController.Delete(System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes a model that is not referenced by existing device records.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceSuggestionsController.GetAll(System.Nullable{ISwaps.Domain.Enums.DeviceModelSuggestionStatus},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists model suggestions for administrator review.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceSuggestionsController.Approve(System.Guid,System.Threading.CancellationToken)">
+            <summary>Approves a pending suggestion and adds or links its model in the catalogue.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminDeviceSuggestionsController.Reject(System.Guid,System.Threading.CancellationToken)">
+            <summary>Rejects a pending model suggestion.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetUsers(System.String,System.Nullable{System.Boolean},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches and filters user accounts.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.SetUserStatus(System.Guid,ISwaps.API.Contracts.SetAdminUserStatusRequest,System.Threading.CancellationToken)">
+            <summary>Disables or re-enables a user account and records the administrative action.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetListings(System.String,System.Nullable{ISwaps.Domain.Enums.ListingStatus},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches and filters listings, including inactive and removed records.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.ModerateListing(System.Guid,ISwaps.API.Contracts.ModerateAdminListingRequest,System.Threading.CancellationToken)">
+            <summary>Suspends or removes a listing and records the administrative action.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetReports(System.Nullable{ISwaps.Domain.Enums.ReportStatus},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists user reports for moderation.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.UpdateReport(System.Guid,ISwaps.API.Contracts.UpdateAdminReportRequest,System.Threading.CancellationToken)">
+            <summary>Moves a report into review, resolves it, or dismisses it.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetSubscriptions(System.Nullable{ISwaps.Domain.Enums.SubscriptionStatus},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists subscriptions with optional status filtering.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetPayments(System.Nullable{ISwaps.Domain.Enums.PaymentStatus},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Inspects payment records. Payment records cannot be modified through the admin API.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetSubscriptionPlans(System.Threading.CancellationToken)">
+            <summary>Lists all subscription plans, including inactive plans.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.UpdateSubscriptionPlan(System.Guid,ISwaps.API.Contracts.UpdateAdminSubscriptionPlanRequest,System.Threading.CancellationToken)">
+            <summary>Updates subscription plan pricing, duration, name, or availability.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetDashboard(System.Threading.CancellationToken)">
+            <summary>Returns aggregate marketplace and payment statistics.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AdminModerationController.GetAuditLogs(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists the audit trail for administrative changes.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AuthController.VerifyEmail(ISwaps.API.Contracts.VerifyEmailRequest,System.Threading.CancellationToken)">
+            <summary>Verifies an email address using its six-digit verification code.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AuthController.ResendEmailVerification(ISwaps.API.Contracts.EmailAddressRequest,System.Threading.CancellationToken)">
+            <summary>Resends an email verification message without disclosing account existence.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AuthController.ForgotPassword(ISwaps.API.Contracts.EmailAddressRequest,System.Threading.CancellationToken)">
+            <summary>Requests password-reset instructions without disclosing account existence.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.AuthController.ResetPassword(ISwaps.API.Contracts.ResetPasswordRequest,System.Threading.CancellationToken)">
+            <summary>Changes the account password using a reset token.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.Create(ISwaps.API.Contracts.CreateConversationRequest,System.Threading.CancellationToken)">
+            <summary>Starts or returns the existing conversation for a listing and participant pair.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.GetAll(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists conversations in which the signed-in user participates.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.Get(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets one conversation's listing context and participant summary.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.GetMessages(System.Guid,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Gets paginated message history for a conversation participant.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.SendMessage(System.Guid,ISwaps.API.Contracts.SendConversationMessageRequest,System.Threading.CancellationToken)">
+            <summary>Persists a message, then publishes it to connected participants.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.MarkRead(System.Guid,System.Threading.CancellationToken)">
+            <summary>Marks all incoming messages in a conversation as read.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.Report(System.Guid,ISwaps.API.Contracts.ReportConversationRequest,System.Threading.CancellationToken)">
+            <summary>Reports a conversation and the other participant to moderation.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.Block(System.Guid,System.Threading.CancellationToken)">
+            <summary>Blocks another account, preventing new conversations and messages in existing ones.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ConversationsController.Unblock(System.Guid,System.Threading.CancellationToken)">
+            <summary>Removes the signed-in user's block on another account.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.DeviceModelSuggestionsController.Create(ISwaps.API.Contracts.CreateDeviceModelSuggestionRequest,System.Threading.CancellationToken)">
+            <summary>Submits a missing device model for administrator review.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.DeviceModelSuggestionsController.GetById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets the status of a suggestion submitted by the signed-in user.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.DevicesController.GetBrands(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches active device brands.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.DevicesController.GetModels(System.Nullable{System.Guid},System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches active device models, optionally filtered by brand.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.DevicesController.GetModel(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets one model from the active catalogue.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.GetPublicListings(System.String,System.String,System.String,System.Nullable{System.Guid},System.Nullable{System.Guid},System.Nullable{ISwaps.Domain.Enums.ListingIntent},System.Nullable{ISwaps.Domain.Enums.DeviceCondition},System.String,System.Nullable{System.Int64},System.Nullable{System.Int64},System.Nullable{System.Boolean},ISwaps.Application.Abstractions.Listings.ListingSortOrder,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches active, unexpired listings.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.GetById(System.Guid,System.Threading.CancellationToken)">
+            <summary>Gets an active public listing or any listing owned by the signed-in user.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.Create(ISwaps.API.Contracts.CreateListingRequest,System.Threading.CancellationToken)">
+            <summary>Creates a listing in draft status.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.Update(System.Guid,ISwaps.API.Contracts.UpdateListingRequest,System.Threading.CancellationToken)">
+            <summary>Updates an owned listing and replaces its swap preferences.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.Remove(System.Guid,System.Threading.CancellationToken)">
+            <summary>Removes an owned listing from discovery without deleting its history.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.ChangeStatus(System.Guid,ISwaps.API.Contracts.ChangeListingStatusRequest,System.Threading.CancellationToken)">
+            <summary>Changes an owned listing's lifecycle status.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.CreateImageUploadSignature(System.Guid,System.Threading.CancellationToken)">
+            <summary>Issues a short-lived, listing-bound Cloudinary upload signature.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.AttachImage(System.Guid,ISwaps.API.Contracts.AttachListingImageRequest,System.Threading.CancellationToken)">
+            <summary>Verifies and attaches a completed Cloudinary upload to an owned listing.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.ListingsController.DeleteImage(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes an owned listing image from Cloudinary and the listing.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.MyListingsController.GetMine(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists all listings owned by the signed-in user, including drafts and removed history.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.MySavedListingsController.Get(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists the signed-in user's saved listings that remain publicly available.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.NotificationsController.Get(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists the signed-in user's notifications, newest first.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.NotificationsController.MarkRead(System.Guid,System.Threading.CancellationToken)">
+            <summary>Marks one of the signed-in user's notifications as read.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.NotificationsController.MarkAllRead(System.Threading.CancellationToken)">
+            <summary>Marks all of the signed-in user's unread notifications as read.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.PaystackWebhooksController.Receive(System.Threading.CancellationToken)">
+            <summary>Validates and idempotently processes signed Paystack payment and subscription events.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SavedListingsController.Save(System.Guid,System.Threading.CancellationToken)">
+            <summary>Saves a currently public listing for the signed-in user.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SavedListingsController.Unsave(System.Guid,System.Threading.CancellationToken)">
+            <summary>Removes a listing from the signed-in user's saved listings.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SubscriptionsController.GetPlans(System.Threading.CancellationToken)">
+            <summary>Lists active subscription plans and their server-configured prices.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SubscriptionsController.GetCurrent(System.Threading.CancellationToken)">
+            <summary>Gets the signed-in user's current paid subscription.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SubscriptionsController.Initialize(ISwaps.API.Contracts.InitializeSubscriptionRequest,System.Threading.CancellationToken)">
+            <summary>Initializes a Paystack checkout; recurring billing is enabled only with explicit consent.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SubscriptionsController.Verify(ISwaps.API.Contracts.VerifySubscriptionPaymentRequest,System.Threading.CancellationToken)">
+            <summary>Verifies a Paystack transaction server-to-server and activates the linked subscription on success.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SubscriptionsController.CancelRenewal(System.Threading.CancellationToken)">
+            <summary>Cancels Paystack automatic renewal while keeping the paid subscription active until its end date.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SwapMatchesController.GetMatches(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Returns deduplicated compatible listings for the signed-in user's active swap listings.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SwapMatchesController.GetListingMatches(System.Guid,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Returns compatible public listings for an owned active listing.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SwapPreferencesController.Add(System.Guid,ISwaps.API.Contracts.ListingPreferenceRequest,System.Threading.CancellationToken)">
+            <summary>Adds a desired-device preference to an owned listing.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SwapPreferencesController.Update(System.Guid,ISwaps.API.Contracts.ListingPreferenceRequest,System.Threading.CancellationToken)">
+            <summary>Updates an owned swap preference.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.SwapPreferencesController.Delete(System.Guid,System.Threading.CancellationToken)">
+            <summary>Deletes an owned swap preference.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.UsersController.GetCurrentProfile(System.Threading.CancellationToken)">
+            <summary>Returns the signed-in user's private profile.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.UsersController.UpdateCurrentProfile(ISwaps.API.Contracts.UpdateProfileRequest,System.Threading.CancellationToken)">
+            <summary>Updates the signed-in user's profile.</summary>
+        </member>
+        <member name="M:ISwaps.API.Controllers.UsersController.GetPublicProfile(System.Guid,System.Threading.CancellationToken)">
+            <summary>Returns a privacy-safe public profile.</summary>
+        </member>
+        <member name="T:ISwaps.API.DesignTimeAppDbContextFactory">
+            <summary>Creates the application DbContext for EF design-time commands without starting the API host.</summary>
+        </member>
+    </members>
+</doc>

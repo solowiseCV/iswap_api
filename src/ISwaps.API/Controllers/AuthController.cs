@@ -11,15 +11,12 @@ namespace ISwaps.API.Controllers;
 [Route("api/v1/auth")]
 public sealed class AuthController(IAccountService accountService) : ControllerBase
 {
-    /// <summary>Creates an account and sends an email verification token.</summary>
     [HttpPost("register")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType<RegistrationResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<RegistrationResponse>> Register(
-        RegisterRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<RegistrationResponse>> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
         var result = await accountService.RegisterAsync(
             request.Email,
@@ -36,6 +33,7 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
                 Title = "Account already exists",
                 Detail = "An account with this email address already exists."
             });
+
         }
 
         if (result.Status != AccountOperationStatus.Succeeded)
@@ -44,20 +42,15 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
         }
 
         var account = result.Value!;
-        return Created(
-            $"/api/v1/users/{account.UserId}",
-            new RegistrationResponse(account.UserId, account.Email, true));
+        return Created( $"/api/v1/users/{account.UserId}", new RegistrationResponse(account.UserId, account.Email, true));
     }
 
-    /// <summary>Authenticates an email and password.</summary>
     [HttpPost("login")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType<AuthTokensResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<AuthTokensResponse>> Login(
-        LoginRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthTokensResponse>> Login(LoginRequest request,CancellationToken cancellationToken)
     {
         var result = await accountService.LoginAsync(
             request.Email,
@@ -85,7 +78,6 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
             : Unauthorized();
     }
 
-    /// <summary>Rotates a refresh token and revokes its family on replay.</summary>
     [HttpPost("refresh")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType<AuthTokensResponse>(StatusCodes.Status200OK)]
@@ -100,7 +92,6 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
             : Unauthorized();
     }
 
-    /// <summary>Revokes the refresh-token family associated with the supplied token.</summary>
     [HttpPost("logout")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -112,7 +103,7 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
         return NoContent();
     }
 
-    /// <summary>Verifies an email address using its verification token.</summary>
+    /// <summary>Verifies an email address using its six-digit verification code.</summary>
     [HttpPost("verify-email")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -123,7 +114,7 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
     {
         var result = await accountService.VerifyEmailAsync(
             request.Email,
-            request.Token,
+            request.Code,
             cancellationToken);
 
         return result.Status == AccountOperationStatus.Succeeded
@@ -131,8 +122,8 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
             : BadRequest(new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest,
-                Title = "Invalid verification token",
-                Detail = "The email verification token is invalid or expired."
+                Title = "Invalid verification code",
+                Detail = "The email verification code is invalid or expired."
             });
     }
 
@@ -194,13 +185,14 @@ public sealed class AuthController(IAccountService accountService) : ControllerB
     }
 
     private static AuthTokensResponse ToResponse(AuthenticatedAccount account) =>
-        new(
+        new(  
             account.UserId,
             account.Email,
             account.AccessToken,
             account.AccessTokenExpiresAt,
             account.RefreshToken,
             account.RefreshTokenExpiresAt);
+
 
     private static Dictionary<string, string[]> ToValidationErrors(IReadOnlyList<AccountError>? errors) =>
         errors is null || errors.Count == 0

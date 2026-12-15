@@ -508,7 +508,7 @@ public sealed class ListingApiTests
         var verification = await client.PostAsJsonAsync("/api/v1/auth/verify-email", new
         {
             email,
-            token = factory.EmailSender.GetLatestToken(email, "verification")
+            code = factory.EmailSender.GetLatestToken(email, "verification")
         });
         Assert.Equal(HttpStatusCode.NoContent, verification.StatusCode);
 

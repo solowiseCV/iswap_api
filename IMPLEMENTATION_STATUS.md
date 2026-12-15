@@ -7,6 +7,7 @@ Phase 12 — Hardening, observability and production readiness
 In progress
 
 ## Completed work
+- Added an idempotent development-only listing seeder with four Unsplash-backed iPhone mock listings (iPhone 17 Pro, iPhone 16 Pro, iPhone 6, and iPhone 11 Pro). Mock records are created through the real domain and EF entities and appear through public listing APIs in Development.
 - Phase 1 complete: .NET 8 solution, Clean Architecture boundaries, PostgreSQL configuration, API error handling, logging, Swagger, health checks, and setup documentation.
 - Phase 2 complete: domain model, EF Core mappings, initial migration, PostgreSQL constraints, nine seeded brands/models, schema documentation, and 10 passing tests.
 - Phase 3 complete: ASP.NET Core Identity with GUID users, password policy and lockout; JWT bearer access tokens; hashed, rotating and revocable refresh tokens; email verification and password recovery; account status checks; private and privacy-safe public profiles; and rate limiting.
@@ -51,12 +52,19 @@ In progress
 - Phase 12 started: API responses now include server-generated correlation IDs and baseline security headers; exact-origin CORS is configurable through `CORS_ALLOWED_ORIGINS`, host filtering defaults to local development hosts, and HSTS/HTTPS redirection are enabled outside Development. Forwarded headers are accepted only from explicitly configured proxy IPs.
 - Added `docs/PRODUCTION_READINESS.md` with secret-management, trusted-proxy, health-check, backup/restore, migration/deployment, rollback, and launch-gate procedures. The guide explicitly identifies external monitoring, provider-specific backup execution, distributed rate limiting, load testing, and legal review as outstanding deployment decisions.
 - Updated the Phase 12 critical registration journey to use email confirmation, consistent with the approved no-phone-OTP decision.
+- Added configurable SMTP delivery for verification and password-reset emails, with HTML/plain-text content. Verification emails contain a six-digit code; password resets use a frontend link. SMTP configuration takes precedence in Development and production; the development code/token logger remains as a local fallback when SMTP is not configured.
+- Added structured listing condition disclosures: fault-check status and categorized faults, repair-history status and categorized repair entries, plus included-accessory selections. API create/update accepts `conditionDisclosure`; listing responses return it.
+- Existing listing rows migrate to `NotFullyChecked` fault status and `Unknown` repair history. Omitted disclosure objects remain backward compatible: new drafts use unknown defaults, and updates preserve the existing disclosure.
+- Added status/item consistency, enum, duplicate category, collection-size, and `Other` notes validation. Persistence uses JSONB with string enum values.
+- Added a design-time DbContext factory so EF migration commands do not start the API host or run startup seeders.
+- API project build after the change succeeded with zero warnings and zero errors. Automated tests were not run in this turn.
 
 ## Files created
 - Listing workflows and contracts: `src/ISwaps.Application/Abstractions/Listings/`, `src/ISwaps.Infrastructure/Listings/ListingService.cs`
 - Cloudinary adapter: `src/ISwaps.Infrastructure/Listings/CloudinaryListingImageStorage.cs`
 - Listing API: `src/ISwaps.API/Contracts/ListingContracts.cs`, `src/ISwaps.API/Contracts/ListingContractMapper.cs`, `src/ISwaps.API/Controllers/ListingsController.cs`, `src/ISwaps.API/Controllers/MyListingsController.cs`
 - Migration: `src/ISwaps.Infrastructure/Persistence/Migrations/20261103040549_ListingImageCloudinaryPublicId.cs`
+- Structured listing disclosure domain/API/persistence: `src/ISwaps.Domain/Entities/ListingConditionDisclosure.cs`, disclosure enums in `src/ISwaps.Domain/Enums/`, `src/ISwaps.API/DesignTimeAppDbContextFactory.cs`, migration `src/ISwaps.Infrastructure/Persistence/Migrations/20261104110448_StructuredListingConditionDisclosure.cs`
 - Phase 9 migration: `src/ISwaps.Infrastructure/Persistence/Migrations/20261103102855_SearchDiscoveryAndSavedListings.cs`
 - Phase 10 migration: `src/ISwaps.Infrastructure/Persistence/Migrations/20261103114935_NotificationEventIdempotency.cs`
 - Phase 11 audit entity, service, API contracts/controller, migration and HTTP requests: `src/ISwaps.Domain/Entities/AdminAuditLog.cs`, `src/ISwaps.Application/Abstractions/Admin/`, `src/ISwaps.Infrastructure/Admin/AdminModerationService.cs`, `src/ISwaps.API/Controllers/AdminModerationController.cs`, `src/ISwaps.API/AdminModeration.http`, `src/ISwaps.Infrastructure/Persistence/Migrations/20261103133322_AdminModerationAudit.cs`
@@ -68,6 +76,7 @@ In progress
 - Phase 6 tests: `tests/ISwaps.Application.Tests/SwapMatchingApiTests.cs`
 
 ## Files modified
+- Listing create/update service contracts, API DTOs/mapper/controller, EF listing configuration/model snapshot, `README.md`, `docs/DATA_MODEL.md`, `DECISIONS.md`, `IMPLEMENTATION_STATUS.md`, and `src/ISwaps.API/Listings.http` for structured condition disclosures.
 - Listing domain entities and EF mapping: `src/ISwaps.Domain/Entities/Listing.cs`, `ListingImage.cs`, `src/ISwaps.Infrastructure/Persistence/Configurations/ListingConfiguration.cs`
 - Infrastructure registration and EF snapshot: `src/ISwaps.Infrastructure/DependencyInjection.cs`, `src/ISwaps.Infrastructure/Persistence/Migrations/AppDbContextModelSnapshot.cs`
 - Test factory and cleanup: `tests/ISwaps.Application.Tests/AccountApiFactory.cs`, `AccountApiTests.cs`
@@ -76,13 +85,14 @@ In progress
 - Documentation and decisions: `README.md`, `docs/DATA_MODEL.md`, `DECISIONS.md`, `IMPLEMENTATION_STATUS.md`
 
 ## Database changes
+- Added required `Listings.ConditionDisclosure` JSONB with an explicit unknown/incomplete JSON default for existing and legacy rows. Applied migration `20261104110448_StructuredListingConditionDisclosure` to the local development database.
 - Added a nullable, unique `ListingImages.PublicId` column/index. New uploads always populate it; nullable values preserve compatibility with any legacy rows.
 - Applied migration `20261103040549_ListingImageCloudinaryPublicId` to the local development database.
 - Added subscription auto-renew consent/state, Paystack subscription linkage, protected renewal cancellation token, and a unique provider-subscription-code index.
 - Applied migration `20261103072836_SubscriptionAutoRenewal` to the local development database.
 - Added nullable `Messages.ReadAt` UTC timestamps to support unread counts and read receipts.
 - Applied migration `20261103090924_ConversationMessageReadAt` to the local development database.
-- No pending EF model changes.
+- Applied EF migration `20261104110448_StructuredListingConditionDisclosure` to the local development database; other environments still need the migration during deployment.
 
 ## API endpoints added (Phase 5)
 - `GET /api/v1/listings` — public search and pagination.
@@ -196,7 +206,7 @@ In progress
 
 ## Outstanding issues
 - Phase 12 is not complete. External error-monitoring integration, deployment-specific backup scheduling/storage and restore rehearsal, distributed rate limiting before multi-instance deployment, production host/CORS/proxy/TLS values, representative load testing, and privacy/security/legal sign-off remain outstanding.
-- A production email provider and delivery templates must be selected and configured before production.
+- SMTP delivery and verification/password-reset email templates are implemented. Configure a real provider, sender domain, frontend URL and credentials, then verify delivery and SPF/DKIM/DMARC before production.
 - Configure Cloudinary credentials and a signed upload preset restricted to JPEG/PNG/WebP and 10 MB before enabling listing image uploads. Live Cloudinary uploads were not tested because no provider credentials were supplied.
 - Configure Paystack test credentials and a recurring plan matching the configured 30-day amount before exercising real provider calls. Integration tests use a fake gateway.
 - The local `.env` contains development-only credentials and is gitignored. Rotate any credential disclosed in chat; never reuse development credentials or the JWT signing key in production.

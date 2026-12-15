@@ -37,6 +37,7 @@ This log records approved decisions and choices that must be resolved. No unappr
 | Blocking behavior | A block prevents new conversations and all new messages in existing conversations in either direction; existing history remains readable | 3 November 2026 |
 | Message attachments | Text-only messaging for MVP; attachment upload support is deferred | 3 November 2026 |
 | Discovery location precision | Search by the listing's existing state and city fields only; do not collect more precise location data for the MVP | 3 November 2026 |
+| Listing condition disclosure | Store faults, repair history, and included accessories as structured listing data. Existing rows map to incomplete/unknown; clients should not infer that they are fault-free. | 4 November 2026 |
 
 ## Pending decisions
 

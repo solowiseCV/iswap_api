@@ -7,7 +7,7 @@ public sealed class UnconfiguredEmailSender : IEmailSender
     public Task SendEmailVerificationAsync(
         string email,
         string displayName,
-        string verificationToken,
+        string verificationCode,
         CancellationToken cancellationToken) =>
         throw new InvalidOperationException(
             "Email delivery is not configured. Configure a production IEmailSender before enabling account workflows.");

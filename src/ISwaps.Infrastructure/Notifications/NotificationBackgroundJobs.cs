@@ -7,9 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ISwaps.Infrastructure.Notifications;
 
-public sealed class NotificationBackgroundJobs(
-    ISubscriptionService subscriptionService,
-    AppDbContext dbContext)
+public sealed class NotificationBackgroundJobs(ISubscriptionService subscriptionService,AppDbContext dbContext)
 {
     [AutomaticRetry(Attempts = 5, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     public Task<int> ExpireSubscriptionsAsync(CancellationToken cancellationToken) =>

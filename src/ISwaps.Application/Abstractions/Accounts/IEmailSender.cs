@@ -5,12 +5,12 @@ public interface IEmailSender
     Task SendEmailVerificationAsync(
         string email,
         string displayName,
-        string verificationLink,
+        string verificationCode,
         CancellationToken cancellationToken);
 
     Task SendPasswordResetAsync(
         string email,
         string displayName,
-        string resetLink,
+        string resetToken,
         CancellationToken cancellationToken);
 }

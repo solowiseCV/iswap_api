@@ -1,12 +1,21 @@
 using ISwaps.Domain.Entities;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using ISwaps.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ISwaps.Infrastructure.Persistence.Configurations;
 
 public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
 {
+    private static readonly JsonSerializerOptions ConditionDisclosureJsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     public void Configure(EntityTypeBuilder<Listing> builder)
     {
         builder.ToTable("Listings", table =>
@@ -22,6 +31,16 @@ public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         builder.Property(listing => listing.Storage).HasMaxLength(50);
         builder.Property(listing => listing.Colour).HasMaxLength(80);
         builder.Property(listing => listing.Description).HasMaxLength(4000).IsRequired();
+        builder.Property(listing => listing.ConditionDisclosure)
+            .HasColumnType("jsonb")
+            .HasDefaultValueSql("'{\"faultStatus\":\"NotFullyChecked\",\"faults\":[],\"repairHistoryStatus\":\"Unknown\",\"repairs\":[],\"includedAccessories\":[],\"otherAccessoryNotes\":null}'::jsonb")
+            .HasConversion(new ValueConverter<ListingConditionDisclosure, string>(
+                value => SerializeConditionDisclosure(value),
+                value => DeserializeConditionDisclosure(value)))
+            .Metadata.SetValueComparer(new ValueComparer<ListingConditionDisclosure>(
+                (left, right) => SerializeConditionDisclosure(left) == SerializeConditionDisclosure(right),
+                value => SerializeConditionDisclosure(value).GetHashCode(),
+                value => DeserializeConditionDisclosure(SerializeConditionDisclosure(value))));
         builder.Property(listing => listing.State).HasMaxLength(100).IsRequired();
         builder.Property(listing => listing.City).HasMaxLength(100).IsRequired();
         builder.HasIndex(listing => new { listing.OwnerId, listing.Status });
@@ -36,6 +55,13 @@ public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
         builder.HasOne<DeviceModel>().WithMany().HasForeignKey(listing => listing.DeviceModelId)
             .OnDelete(DeleteBehavior.Restrict);
     }
+
+    private static string SerializeConditionDisclosure(ListingConditionDisclosure? value) =>
+        JsonSerializer.Serialize(value ?? ListingConditionDisclosure.Unknown, ConditionDisclosureJsonOptions);
+
+    private static ListingConditionDisclosure DeserializeConditionDisclosure(string value) =>
+        JsonSerializer.Deserialize<ListingConditionDisclosure>(value, ConditionDisclosureJsonOptions)
+        ?? ListingConditionDisclosure.Unknown;
 }
 
 public sealed class SavedListingConfiguration : IEntityTypeConfiguration<SavedListing>

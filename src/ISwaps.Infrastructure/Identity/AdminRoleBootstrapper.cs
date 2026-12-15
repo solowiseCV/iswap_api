@@ -13,7 +13,7 @@ public sealed class AdminRoleBootstrapper(
         if (string.IsNullOrWhiteSpace(email))
         {
             return;
-        }
+        } 
 
         if (!await roleManager.RoleExistsAsync("Admin"))
         {

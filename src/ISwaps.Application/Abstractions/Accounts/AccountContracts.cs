@@ -44,16 +44,8 @@ public sealed record PublicUserProfile(
     string? City,
     DateTimeOffset CreatedAt);
 
-public sealed record AccountOperationResult<T>(
-    AccountOperationStatus Status,
-    T? Value = default,
-    IReadOnlyList<AccountError>? Errors = null)
+public sealed record AccountOperationResult<T>(AccountOperationStatus Status,T? Value = default, IReadOnlyList<AccountError>? Errors = null)
 {
-    public static AccountOperationResult<T> Success(T value) =>
-        new(AccountOperationStatus.Succeeded, value);
-
-    public static AccountOperationResult<T> Failure(
-        AccountOperationStatus status,
-        IReadOnlyList<AccountError>? errors = null) =>
-        new(status, Errors: errors);
+    public static AccountOperationResult<T> Success(T value) => new(AccountOperationStatus.Succeeded, value);
+    public static AccountOperationResult<T> Failure( AccountOperationStatus status, IReadOnlyList<AccountError>? errors = null) => new(status, Errors: errors);
 }

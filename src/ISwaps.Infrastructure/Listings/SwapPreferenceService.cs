@@ -18,10 +18,9 @@ public sealed class SwapPreferenceService(AppDbContext dbContext) : ISwapPrefere
         CancellationToken cancellationToken)
     {
         var listing = await _dbContext.Listings
-            .Include(candidate => candidate.SwapPreferences)
+             .Include(candidate => candidate.SwapPreferences)
             .SingleOrDefaultAsync(
-                candidate => candidate.Id == listingId && candidate.OwnerId == ownerId,
-                cancellationToken);
+                candidate => candidate.Id == listingId && candidate.OwnerId == ownerId, cancellationToken);
         if (listing is null)
         {
             return ListingResult<ListingPreferenceItem>.Failure(ListingOperationStatus.NotFound);

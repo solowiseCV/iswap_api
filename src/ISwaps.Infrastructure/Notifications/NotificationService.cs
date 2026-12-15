@@ -6,11 +6,7 @@ namespace ISwaps.Infrastructure.Notifications;
 
 public sealed class NotificationService(AppDbContext dbContext) : INotificationService
 {
-    public async Task<NotificationResult<NotificationPage>> GetAsync(
-        Guid userId,
-        int page,
-        int pageSize,
-        CancellationToken cancellationToken)
+    public async Task<NotificationResult<NotificationPage>> GetAsync(Guid userId, int page, int pageSize, CancellationToken cancellationToken)
     {
         if (!IsValidPage(page, pageSize))
         {
@@ -20,9 +16,7 @@ public sealed class NotificationService(AppDbContext dbContext) : INotificationS
         var notifications = dbContext.Notifications.AsNoTracking()
             .Where(notification => notification.UserId == userId);
         var totalCount = await notifications.CountAsync(cancellationToken);
-        var unreadCount = await notifications.CountAsync(
-            notification => notification.ReadAt == null,
-            cancellationToken);
+        var unreadCount = await notifications.CountAsync(notification => notification.ReadAt == null, cancellationToken);
         var items = await notifications
             .OrderByDescending(notification => notification.CreatedAt)
             .ThenByDescending(notification => notification.Id)
@@ -38,15 +32,11 @@ public sealed class NotificationService(AppDbContext dbContext) : INotificationS
                 notification.ReadAt))
             .ToArrayAsync(cancellationToken);
 
-        return new NotificationResult<NotificationPage>(
-            NotificationOperationStatus.Succeeded,
-            new NotificationPage(items, page, pageSize, totalCount, unreadCount));
+        return new NotificationResult<NotificationPage>(NotificationOperationStatus.Succeeded,
+               new NotificationPage(items, page, pageSize, totalCount, unreadCount));
     }
 
-    public async Task<NotificationResult<bool>> MarkReadAsync(
-        Guid userId,
-        Guid notificationId,
-        CancellationToken cancellationToken)
+    public async Task<NotificationResult<bool>> MarkReadAsync(Guid userId, Guid notificationId, CancellationToken cancellationToken)
     {
         var notification = await dbContext.Notifications.SingleOrDefaultAsync(
             candidate => candidate.Id == notificationId && candidate.UserId == userId,
@@ -61,9 +51,7 @@ public sealed class NotificationService(AppDbContext dbContext) : INotificationS
         return new NotificationResult<bool>(NotificationOperationStatus.Succeeded, true);
     }
 
-    public async Task<int> MarkAllReadAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
+    public async Task<int> MarkAllReadAsync(Guid userId, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
         return await dbContext.Notifications

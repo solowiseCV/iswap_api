@@ -442,6 +442,11 @@ namespace ISwaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<string>("ConditionDisclosure")
+                        .IsRequired()
+                        .HasDefaultValueSql("'{\"faultStatus\":\"NotFullyChecked\",\"faults\":[],\"repairHistoryStatus\":\"Unknown\",\"repairs\":[],\"includedAccessories\":[],\"otherAccessoryNotes\":null}'::jsonb")
+                        .HasColumnType("jsonb");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 

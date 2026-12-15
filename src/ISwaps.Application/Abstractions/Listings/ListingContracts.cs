@@ -1,4 +1,5 @@
 using ISwaps.Domain.Enums;
+using ISwaps.Domain.Entities;
 
 namespace ISwaps.Application.Abstractions.Listings;
 
@@ -83,7 +84,8 @@ public sealed record ListingItem(
     DateTimeOffset? PublishedAt,
     DateTimeOffset? ExpiresAt,
     IReadOnlyList<ListingImageItem> Images,
-    IReadOnlyList<ListingPreferenceItem> SwapPreferences);
+    IReadOnlyList<ListingPreferenceItem> SwapPreferences,
+    ListingConditionDisclosure ConditionDisclosure);
 
 public sealed record UploadedListingImage(string PublicId, string Url);
 

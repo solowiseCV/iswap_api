@@ -103,6 +103,7 @@ public sealed class ListingsController(IListingService listingService) : Control
             request.Description,
             request.State,
             request.City,
+            request.ConditionDisclosure?.ToDomain(),
             request.SwapPreferences.Select(preference => preference.ToInput()).ToArray(),
             cancellationToken);
 
@@ -146,6 +147,7 @@ public sealed class ListingsController(IListingService listingService) : Control
             request.Description,
             request.State,
             request.City,
+            request.ConditionDisclosure?.ToDomain(),
             request.SwapPreferences.Select(preference => preference.ToInput()).ToArray(),
             cancellationToken);
         return result.Status == ListingOperationStatus.Succeeded

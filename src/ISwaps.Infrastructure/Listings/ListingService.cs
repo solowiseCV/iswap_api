@@ -9,10 +9,7 @@ using Npgsql;
 
 namespace ISwaps.Infrastructure.Listings;
 
-public sealed class ListingService(
-    AppDbContext dbContext,
-    UserManager<ApplicationUser> userManager,
-    IListingImageStorage imageStorage) : IListingService
+public sealed class ListingService( AppDbContext dbContext, UserManager<ApplicationUser> userManager, IListingImageStorage imageStorage) : IListingService
 {
     private const int MaximumActiveListings = 3;
     private const int MaximumImagesPerListing = 8;
@@ -34,21 +31,16 @@ public sealed class ListingService(
         string description,
         string state,
         string city,
+        ListingConditionDisclosure? conditionDisclosure,
         IReadOnlyList<ListingPreferenceInput> swapPreferences,
-        CancellationToken cancellationToken)
-    {
+        CancellationToken cancellationToken) {
         var user = await _userManager.FindByIdAsync(ownerId.ToString());
         if (user is null || user.IsDisabled || !user.EmailConfirmed)
         {
-            return Failure<ListingItem>(
-                ListingOperationStatus.Forbidden,
-                "AccountNotEligible",
-                "An enabled account with a confirmed email is required to create listings.");
+            return Failure<ListingItem>(ListingOperationStatus.Forbidden,"AccountNotEligible", "An enabled account with a confirmed email is required to create listings.");
         }
 
-        var model = await _dbContext.DeviceModels
-            .AsNoTracking()
-            .Where(candidate => candidate.Id == deviceModelId)
+        var model = await _dbContext.DeviceModels.AsNoTracking().Where(candidate => candidate.Id == deviceModelId)
             .Join(
                 _dbContext.DeviceBrands.AsNoTracking().Where(brand => brand.IsActive),
                 candidate => candidate.BrandId,
@@ -61,7 +53,8 @@ public sealed class ListingService(
         }
 
         var validation = await ValidateListingContentAsync(
-            intent, condition, networkStatus, askingPriceKobo, swapPreferences, false, cancellationToken);
+            intent, condition, networkStatus, askingPriceKobo, conditionDisclosure,
+            swapPreferences, false, cancellationToken);
         if (validation is not null)
         {
             return validation;
@@ -82,7 +75,8 @@ public sealed class ListingService(
                 askingPriceKobo,
                 description,
                 state,
-                city);
+                city,
+                conditionDisclosure);
         }
         catch (ArgumentException exception)
         {
@@ -103,8 +97,7 @@ public sealed class ListingService(
         Guid? viewerId,
         CancellationToken cancellationToken)
     {
-        var listing = await QueryListings()
-            .SingleOrDefaultAsync(candidate => candidate.Id == listingId, cancellationToken);
+        var listing = await QueryListings().SingleOrDefaultAsync(candidate => candidate.Id == listingId, cancellationToken);
         if (listing is null)
         {
             return ListingResult<ListingItem>.Failure(ListingOperationStatus.NotFound);
@@ -324,11 +317,7 @@ public sealed class ListingService(
         return ListingResult<bool>.Success(true);
     }
 
-    public async Task<ListingResult<ListingPage<ListingItem>>> GetSavedListingsAsync(
-        Guid userId,
-        int page,
-        int pageSize,
-        CancellationToken cancellationToken)
+    public async Task<ListingResult<ListingPage<ListingItem>>> GetSavedListingsAsync(Guid userId,int page, int pageSize, CancellationToken cancellationToken)
     {
         if (!IsValidPage(page, pageSize))
         {
@@ -405,6 +394,7 @@ public sealed class ListingService(
         string description,
         string state,
         string city,
+        ListingConditionDisclosure? conditionDisclosure,
         IReadOnlyList<ListingPreferenceInput> swapPreferences,
         CancellationToken cancellationToken)
     {
@@ -435,7 +425,8 @@ public sealed class ListingService(
         }
 
         var validation = await ValidateListingContentAsync(
-            intent, condition, networkStatus, askingPriceKobo, swapPreferences, false, cancellationToken);
+            intent, condition, networkStatus, askingPriceKobo, conditionDisclosure,
+            swapPreferences, false, cancellationToken);
         if (validation is not null)
         {
             return validation;
@@ -465,7 +456,8 @@ public sealed class ListingService(
                 askingPriceKobo,
                 description,
                 state,
-                city);
+                city,
+                conditionDisclosure);
         }
         catch (ArgumentException exception)
         {
@@ -514,6 +506,7 @@ public sealed class ListingService(
                 listing.Condition,
                 listing.NetworkStatus,
                 listing.AskingPriceKobo,
+                listing.ConditionDisclosure,
                 listing.SwapPreferences.Select(ToInput).ToArray(),
                 true,
                 cancellationToken);
@@ -1020,7 +1013,8 @@ public sealed class ListingService(
                     preference.MinimumCondition,
                     preference.MaximumAmountOwnerWillAddKobo,
                     preference.AmountOwnerExpectsToReceiveKobo,
-                    preference.Notes)).ToArray());
+                    preference.Notes)).ToArray(),
+                listing.ConditionDisclosure);
         }).ToList();
     }
 
@@ -1029,6 +1023,7 @@ public sealed class ListingService(
         DeviceCondition condition,
         NetworkStatus networkStatus,
         long? askingPriceKobo,
+        ListingConditionDisclosure? conditionDisclosure,
         IReadOnlyList<ListingPreferenceInput> preferences,
         bool isPublishing,
         CancellationToken cancellationToken)
@@ -1041,6 +1036,43 @@ public sealed class ListingService(
                 ListingOperationStatus.InvalidInput,
                 "InvalidListingEnum",
                 "A listing contains an unsupported intent or condition.");
+        }
+
+        if (conditionDisclosure is not null)
+        {
+            var faults = conditionDisclosure.Faults ?? [];
+            var repairs = conditionDisclosure.Repairs ?? [];
+            var accessories = conditionDisclosure.IncludedAccessories ?? [];
+
+            if (!Enum.IsDefined(conditionDisclosure.FaultStatus)
+                || !Enum.IsDefined(conditionDisclosure.RepairHistoryStatus)
+                || conditionDisclosure.OtherAccessoryNotes?.Length > 500
+                || faults.Count > 20
+                || repairs.Count > 20
+                || accessories.Count > 20
+                || (conditionDisclosure.FaultStatus == FaultDisclosureStatus.KnownFaults && faults.Count == 0)
+                || (conditionDisclosure.FaultStatus == FaultDisclosureStatus.NoKnownFaults && faults.Count > 0)
+                || (conditionDisclosure.RepairHistoryStatus == RepairHistoryStatus.HasRepairs && repairs.Count == 0)
+                || (conditionDisclosure.RepairHistoryStatus == RepairHistoryStatus.NoKnownRepairs && repairs.Count > 0)
+                || faults.Any(fault => fault is null
+                    || !Enum.IsDefined(fault.Category)
+                    || fault.Notes?.Length > 500
+                    || (fault.Category == DeviceIssueCategory.Other && string.IsNullOrWhiteSpace(fault.Notes)))
+                || repairs.Any(repair => repair is null
+                    || !Enum.IsDefined(repair.Component)
+                    || repair.Notes?.Length > 500
+                    || (repair.Component == DeviceIssueCategory.Other && string.IsNullOrWhiteSpace(repair.Notes)))
+                || accessories.Any(accessory => !Enum.IsDefined(accessory))
+                || faults.Select(fault => fault.Category).Distinct().Count() != faults.Count
+                || accessories.Distinct().Count() != accessories.Count
+                || (accessories.Contains(IncludedAccessory.Other)
+                    && string.IsNullOrWhiteSpace(conditionDisclosure.OtherAccessoryNotes)))
+            {
+                return Failure<ListingItem>(
+                    ListingOperationStatus.InvalidInput,
+                    "InvalidConditionDisclosure",
+                    "Condition disclosures must use supported values and consistent status, item, and note fields.");
+            }
         }
 
         if (preferences.Any(preference =>

@@ -55,7 +55,7 @@ public static class DependencyInjection
                 options.Lockout.AllowedForNewUsers = true;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-                options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultProvider;
+                options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<AppDbContext>()
@@ -138,6 +138,7 @@ public static class DependencyInjection
         services.AddScoped<NotificationBackgroundJobs>();
         services.AddSingleton<ConversationRateLimiter>();
         services.AddScoped<SubscriptionPlanSeeder>();
+        services.AddScoped<DevelopmentListingSeeder>();
         services.AddHttpClient<IPaystackGateway, PaystackGateway>();
         services.AddHttpClient<IListingImageStorage, CloudinaryListingImageStorage>();
         var hangfireEnabled = configuration.GetValue<bool?>("HANGFIRE_ENABLED")
@@ -149,7 +150,13 @@ public static class DependencyInjection
                     postgreSql.UseNpgsqlConnection(connectionString)));
             services.AddHangfireServer();
         }
-        if (isDevelopment)
+        var emailDeliveryOptions = EmailDeliveryOptions.FromConfiguration(configuration, isDevelopment);
+        if (emailDeliveryOptions.IsConfigured)
+        {
+            services.AddSingleton(emailDeliveryOptions);
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        }
+        else if (isDevelopment)
         {
             services.AddSingleton<IEmailSender, DevelopmentEmailSender>();
         }

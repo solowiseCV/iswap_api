@@ -76,7 +76,7 @@ Document deployment-specific operator access, artifact locations, rollback owner
 - Select backup storage/retention and establish an RPO/RTO; perform and record a restore drill.
 - Select distributed rate limiting before multi-instance operation.
 - Configure real production hostnames, CORS origins, TLS termination, and trusted proxy IPs.
-- Configure a production email provider, Paystack and Cloudinary credentials/presets as applicable, and shared durable Data Protection keys for recurring billing.
+- Configure SMTP credentials, verified sender domain and frontend URL for email delivery; also configure Paystack and Cloudinary credentials/presets as applicable, and shared durable Data Protection keys for recurring billing.
 - Run representative load tests against listing discovery and messaging with production-like data and infrastructure; record capacity and bottlenecks.
 - Complete the security/privacy review and obtain qualified Nigerian legal review of terms, privacy notices, and platform disclaimers.
 - The implementation plan's phone-verification test step conflicts with the approved no-phone-OTP product decision. The intended journey is email confirmation followed by subscription and listing publication; no phone OTP should be introduced without changing that decision.

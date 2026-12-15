@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using ISwaps.Domain.Enums;
+using ISwaps.Domain.Entities;
 using ISwaps.Application.Abstractions.Listings;
 
 namespace ISwaps.API.Contracts;
@@ -69,6 +70,8 @@ public sealed record CreateListingRequest
     [Required, MinLength(1), MaxLength(100)]
     public required string City { get; init; }
 
+    public ConditionDisclosureRequest? ConditionDisclosure { get; init; }
+
     [MaxLength(20)]
     public IReadOnlyList<ListingPreferenceRequest> SwapPreferences { get; init; } = [];
 }
@@ -105,6 +108,8 @@ public sealed record UpdateListingRequest
 
     [Required, MinLength(1), MaxLength(100)]
     public required string City { get; init; }
+
+    public ConditionDisclosureRequest? ConditionDisclosure { get; init; }
 
     [MaxLength(20)]
     public IReadOnlyList<ListingPreferenceRequest> SwapPreferences { get; init; } = [];
@@ -164,7 +169,34 @@ public sealed record ListingResponse(
     DateTimeOffset? PublishedAt,
     DateTimeOffset? ExpiresAt,
     IReadOnlyList<ListingImageResponse> Images,
-    IReadOnlyList<ListingPreferenceResponse> SwapPreferences);
+    IReadOnlyList<ListingPreferenceResponse> SwapPreferences,
+    ListingConditionDisclosure ConditionDisclosure);
+
+/// <summary>Structured fault, repair-history, and included-accessory disclosure for a listed phone.</summary>
+public sealed record ConditionDisclosureRequest
+{
+    public FaultDisclosureStatus FaultStatus { get; init; } = FaultDisclosureStatus.NotFullyChecked;
+
+    public IReadOnlyList<ListingFault> Faults { get; init; } = [];
+
+    public RepairHistoryStatus RepairHistoryStatus { get; init; } = RepairHistoryStatus.Unknown;
+
+    public IReadOnlyList<ListingRepair> Repairs { get; init; } = [];
+
+    public IReadOnlyList<IncludedAccessory> IncludedAccessories { get; init; } = [];
+
+    [MaxLength(500)]
+    public string? OtherAccessoryNotes { get; init; }
+
+    public ListingConditionDisclosure ToDomain() =>
+        new(
+            FaultStatus,
+            Faults ?? [],
+            RepairHistoryStatus,
+            Repairs ?? [],
+            IncludedAccessories ?? [],
+            OtherAccessoryNotes);
+}
 
 /// <summary>An image attached to a listing.</summary>
 public sealed record ListingImageResponse(Guid Id, string ImageUrl, int DisplayOrder);

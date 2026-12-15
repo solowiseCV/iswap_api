@@ -5,17 +5,12 @@ namespace ISwaps.Infrastructure.Identity;
 
 public sealed partial class AccountService
 {
-    public async Task<AccountOperationResult<CurrentUserProfile>> GetCurrentProfileAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<CurrentUserProfile>> GetCurrentProfileAsync( Guid userId, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
-        var profile = await _dbContext.UserProfiles
-            .AsNoTracking()
-            .SingleOrDefaultAsync(candidate => candidate.Id == userId, cancellationToken);
+        var profile = await _dbContext.UserProfiles.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == userId, cancellationToken);
 
-        if (user is null || user.IsDisabled || profile is null)
-        {
+        if (user is null || user.IsDisabled || profile is null){
             return AccountOperationResult<CurrentUserProfile>.Failure(AccountOperationStatus.NotFound);
         }
 
@@ -31,26 +26,17 @@ public sealed partial class AccountService
             profile.CreatedAt));
     }
 
-    public async Task<AccountOperationResult<CurrentUserProfile>> UpdateCurrentProfileAsync(
-        Guid userId,
-        string displayName,
-        string? profileImageUrl,
-        string? state,
-        string? city,
-        string? phoneNumber,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<CurrentUserProfile>> UpdateCurrentProfileAsync(Guid userId,string displayName, string? profileImageUrl, string? state, string? city,string? phoneNumber, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
-        var profile = await _dbContext.UserProfiles
-            .SingleOrDefaultAsync(candidate => candidate.Id == userId, cancellationToken);
+        var profile = await _dbContext.UserProfiles.SingleOrDefaultAsync(candidate => candidate.Id == userId, cancellationToken);
 
         if (user is null || user.IsDisabled || profile is null)
         {
             return AccountOperationResult<CurrentUserProfile>.Failure(AccountOperationStatus.NotFound);
         }
 
-        if (!string.IsNullOrWhiteSpace(profileImageUrl)
-            && (!Uri.TryCreate(profileImageUrl, UriKind.Absolute, out var imageUri)
+        if (!string.IsNullOrWhiteSpace(profileImageUrl) && (!Uri.TryCreate(profileImageUrl, UriKind.Absolute, out var imageUri)
                 || imageUri.Scheme is not ("http" or "https")))
         {
             return AccountOperationResult<CurrentUserProfile>.Failure(
@@ -95,9 +81,7 @@ public sealed partial class AccountService
         return await GetCurrentProfileAsync(userId, cancellationToken);
     }
 
-    public async Task<AccountOperationResult<PublicUserProfile>> GetPublicProfileAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
+    public async Task<AccountOperationResult<PublicUserProfile>> GetPublicProfileAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
         if (user is null || user.IsDisabled)
@@ -105,17 +89,14 @@ public sealed partial class AccountService
             return AccountOperationResult<PublicUserProfile>.Failure(AccountOperationStatus.NotFound);
         }
 
-        var profile = await _dbContext.UserProfiles
-            .AsNoTracking()
-            .Where(candidate => candidate.Id == userId)
+        var profile = await _dbContext.UserProfiles.AsNoTracking().Where(candidate => candidate.Id == userId)
             .Select(candidate => new PublicUserProfile(
                 candidate.Id,
                 candidate.DisplayName,
                 candidate.ProfileImageUrl,
                 candidate.State,
                 candidate.City,
-                candidate.CreatedAt))
-            .SingleOrDefaultAsync(cancellationToken);
+                candidate.CreatedAt)).SingleOrDefaultAsync(cancellationToken);
 
         return profile is null
             ? AccountOperationResult<PublicUserProfile>.Failure(AccountOperationStatus.NotFound)

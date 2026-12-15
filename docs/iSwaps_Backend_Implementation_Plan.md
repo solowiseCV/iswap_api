@@ -73,7 +73,7 @@ the product owner.
                                       device purchase payments and swap
                                       top-ups happen independently
                                       between users
-
+                                      
   Logistics                           Users arrange logistics themselves
 
   Device inspection                   Users inspect devices themselves;

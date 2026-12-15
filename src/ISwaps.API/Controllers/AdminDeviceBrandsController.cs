@@ -11,7 +11,7 @@ namespace ISwaps.API.Controllers;
 [Route("api/v1/admin/device-brands")]
 public sealed class AdminDeviceBrandsController(IDeviceCatalogueService catalogueService) : ControllerBase
 {
-    /// <summary>Lists all brands, including inactive brands.</summary>
+    /// <summary>Lists all brands, including inactive brands.</summary> 
     [HttpGet]
     [ProducesResponseType<PagedResponse<DeviceBrandResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

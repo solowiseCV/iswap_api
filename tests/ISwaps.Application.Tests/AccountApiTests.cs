@@ -151,10 +151,20 @@ public sealed class AccountApiTests
             var unverifiedLogin = await client.PostAsJsonAsync("/api/v1/auth/login", new { email, password });
             Assert.Equal(HttpStatusCode.Forbidden, unverifiedLogin.StatusCode);
 
+            var verificationCode = factory.EmailSender.GetLatestToken(email, "verification");
+            Assert.Matches("^[0-9]{6}$", verificationCode);
+
+            var invalidVerification = await client.PostAsJsonAsync("/api/v1/auth/verify-email", new
+            {
+                email,
+                code = verificationCode == "000000" ? "000001" : "000000"
+            });
+            Assert.Equal(HttpStatusCode.BadRequest, invalidVerification.StatusCode);
+
             var verify = await client.PostAsJsonAsync("/api/v1/auth/verify-email", new
             {
                 email,
-                token = factory.EmailSender.GetLatestToken(email, "verification")
+                code = verificationCode
             });
             Assert.Equal(HttpStatusCode.NoContent, verify.StatusCode);
 
@@ -293,7 +303,7 @@ public sealed class AccountApiTests
             var verify = await client.PostAsJsonAsync("/api/v1/auth/verify-email", new
             {
                 email,
-                token = factory.EmailSender.GetLatestToken(email, "verification")
+                code = factory.EmailSender.GetLatestToken(email, "verification")
             });
             Assert.Equal(HttpStatusCode.NoContent, verify.StatusCode);
 
@@ -341,7 +351,7 @@ public sealed class AccountApiTests
             var verify = await client.PostAsJsonAsync("/api/v1/auth/verify-email", new
             {
                 email,
-                token = factory.EmailSender.GetLatestToken(email, "verification")
+                code = factory.EmailSender.GetLatestToken(email, "verification")
             });
             Assert.Equal(HttpStatusCode.NoContent, verify.StatusCode);
 

@@ -27,8 +27,7 @@ public sealed class SubscriptionService(
     private readonly IDataProtector _emailTokenProtector =
         dataProtectionProvider.CreateProtector("ISwaps.Paystack.SubscriptionEmailToken.v1");
 
-    public async Task<IReadOnlyList<SubscriptionPlanItem>> GetPlansAsync(
-        CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<SubscriptionPlanItem>> GetPlansAsync(CancellationToken cancellationToken) =>
         await dbContext.SubscriptionPlans
             .AsNoTracking()
             .Where(plan => plan.IsActive && plan.AmountKobo > 0)
@@ -37,14 +36,10 @@ public sealed class SubscriptionService(
                 plan.Id, plan.Name, plan.AmountKobo, Currency, plan.DurationDays))
             .ToArrayAsync(cancellationToken);
 
-    public async Task<CurrentSubscriptionItem?> GetCurrentAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
+    public async Task<CurrentSubscriptionItem?> GetCurrentAsync(Guid userId, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
-        var subscription = await dbContext.Subscriptions
-            .AsNoTracking()
-            .Where(candidate => candidate.UserId == userId
+        var subscription = await dbContext.Subscriptions.AsNoTracking().Where(candidate => candidate.UserId == userId
                 && (candidate.Status == SubscriptionStatus.Active
                     || candidate.Status == SubscriptionStatus.PastDue)
                 && candidate.StartsAt <= now
@@ -107,7 +102,7 @@ public sealed class SubscriptionService(
         }
 
         var plan = await dbContext.SubscriptionPlans
-            .SingleOrDefaultAsync(
+            .SingleOrDefaultAsync( 
                 candidate => candidate.Id == planId && candidate.IsActive,
                 cancellationToken);
         if (plan is null)
@@ -174,9 +169,7 @@ public sealed class SubscriptionService(
         }
     }
 
-    public async Task<SubscriptionResult<SubscriptionPaymentVerification>> VerifyPaymentAsync(
-        Guid userId,
-        string reference,
+    public async Task<SubscriptionResult<SubscriptionPaymentVerification>> VerifyPaymentAsync( Guid userId,string reference,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(reference) || reference.Length > 200)
@@ -196,9 +189,7 @@ public sealed class SubscriptionService(
         }
 
         var payment = await dbContext.PaymentTransactions
-            .AsNoTracking()
-            .SingleOrDefaultAsync(
-                candidate => candidate.ProviderReference == reference
+            .AsNoTracking().SingleOrDefaultAsync(candidate => candidate.ProviderReference == reference
                     && candidate.UserId == userId,
                 cancellationToken);
         if (payment is null)
@@ -260,17 +251,11 @@ public sealed class SubscriptionService(
         return await GetVerificationResultAsync(payment.SubscriptionId, reference, cancellationToken);
     }
 
-    public async Task<SubscriptionResult<bool>> ProcessWebhookAsync(
-        byte[] rawBody,
-        string? signature,
-        CancellationToken cancellationToken)
+    public async Task<SubscriptionResult<bool>> ProcessWebhookAsync( byte[] rawBody,string? signature, CancellationToken cancellationToken)
     {
         if (!paystack.IsValidWebhookSignature(rawBody, signature))
         {
-            return SubscriptionResult<bool>.Failure(
-                SubscriptionOperationStatus.InvalidSignature,
-                "InvalidWebhookSignature",
-                "The Paystack webhook signature is invalid.");
+            return SubscriptionResult<bool>.Failure(SubscriptionOperationStatus.InvalidSignature,"InvalidWebhookSignature", "The Paystack webhook signature is invalid.");
         }
 
         JsonDocument document;
@@ -280,10 +265,7 @@ public sealed class SubscriptionService(
         }
         catch (JsonException)
         {
-            return SubscriptionResult<bool>.Failure(
-                SubscriptionOperationStatus.InvalidInput,
-                "InvalidWebhookBody",
-                "The webhook body is not valid JSON.");
+            return SubscriptionResult<bool>.Failure(SubscriptionOperationStatus.InvalidInput, "InvalidWebhookBody", "The webhook body is not valid JSON.");
         }
 
         using (document)

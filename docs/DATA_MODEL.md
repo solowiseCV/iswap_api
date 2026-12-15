@@ -18,7 +18,7 @@
 | `DeviceBrands` | Normalized brand catalogue; unique name and slug; inactive brands are hidden from public catalogue searches but retained for historical references. |
 | `DeviceModels` | Approved catalogue models; belongs to a brand; unique slug within brand; specifications stored as `jsonb`. A listing can only reference a model row in this approved catalogue. |
 | `DeviceModelSuggestions` | User-submitted model suggestions remain separate from catalogue models until approval. Records the brand, submitter, review status, reviewer, and resulting catalogue model. |
-| `Listings` | Belongs to an owner and catalogue model; stores intent, condition, optional storage/colour/battery health/asking kobo, location and lifecycle status. Owner/model deletion is restricted. |
+| `Listings` | Belongs to an owner and catalogue model; stores intent, condition, optional storage/colour/battery health/asking kobo, location, lifecycle status, and a structured `ConditionDisclosure` JSONB value for fault status/items, repair-history status/items, and included accessories. Owner/model deletion is restricted. Legacy rows migrate to `NotFullyChecked` and `Unknown`. |
 | `ListingImages` | Belongs to a listing; stores the Cloudinary public ID for managed assets; unique display order and unique non-null public ID; deletion follows the listing. A null public ID is retained only for legacy image rows created before Cloudinary uploads were added. |
 | `SwapPreferences` | Belongs to a listing and can refer to a desired brand and/or model. The two money directions are separate kobo fields. |
 | `SavedListings` | Associates a user with a saved listing. The user/listing pair is unique; saved rows cascade when either parent is deleted. |
@@ -78,7 +78,7 @@ The initial migration seeds nine brands (Apple, Samsung, Google, Tecno, Infinix,
 
 ## Migration
 
-The initial schema is `20261102154238_InitialCreate`. Subsequent migrations seed the `Admin` role, add Cloudinary metadata, support recurring subscriptions and message read timestamps, add saved listings and discovery indexes, enforce notification event idempotency, and add administrative audit logs (`20261103133322_AdminModerationAudit`). Apply all pending migrations from the `Api` directory with:
+The initial schema is `20261102154238_InitialCreate`. Subsequent migrations seed the `Admin` role, add Cloudinary metadata, support recurring subscriptions and message read timestamps, add saved listings and discovery indexes, enforce notification event idempotency, add administrative audit logs (`20261103133322_AdminModerationAudit`), and add structured listing condition disclosures (`20261104110448_StructuredListingConditionDisclosure`). The structured disclosure migration has been applied to the local development database. Apply all pending migrations from the `Api` directory with:
 
 ```powershell
 dotnet tool restore

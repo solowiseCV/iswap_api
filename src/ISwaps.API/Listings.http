@@ -47,6 +47,14 @@ Content-Type: application/json
   "description": "Well-maintained phone with no repairs.",
   "state": "Lagos",
   "city": "Ikeja",
+  "conditionDisclosure": {
+    "faultStatus": "NoKnownFaults",
+    "faults": [],
+    "repairHistoryStatus": "NoKnownRepairs",
+    "repairs": [],
+    "includedAccessories": ["Charger", "ProtectiveCase"],
+    "otherAccessoryNotes": null
+  },
   "swapPreferences": []
 }
 
@@ -67,6 +75,14 @@ Content-Type: application/json
   "description": "Updated listing details.",
   "state": "Lagos",
   "city": "Ikeja",
+  "conditionDisclosure": {
+    "faultStatus": "KnownFaults",
+    "faults": [{ "category": "ScreenOrDisplay", "notes": "Small crack near the corner." }],
+    "repairHistoryStatus": "HasRepairs",
+    "repairs": [{ "component": "ScreenOrDisplay", "notes": "Replaced in 2025." }],
+    "includedAccessories": ["Charger", "OriginalBox"],
+    "otherAccessoryNotes": null
+  },
   "swapPreferences": []
 }
 

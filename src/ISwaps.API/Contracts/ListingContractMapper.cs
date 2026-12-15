@@ -36,7 +36,8 @@ internal static class ListingContractMapper
                     preference.MinimumCondition,
                     preference.MaximumAmountOwnerWillAddKobo,
                     preference.AmountOwnerExpectsToReceiveKobo,
-                    preference.Notes)).ToArray());
+                    preference.Notes)).ToArray(),
+            item.ConditionDisclosure);
 
     public static ListingPageResponse<ListingResponse> ToResponse(ListingPage<ListingItem> page) =>
         new(page.Items.Select(ToResponse).ToArray(), page.Page, page.PageSize, page.TotalCount);

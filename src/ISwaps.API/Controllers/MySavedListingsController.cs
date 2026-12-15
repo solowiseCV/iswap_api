@@ -23,16 +23,17 @@ public sealed class MySavedListingsController(IListingService listingService) : 
         CancellationToken cancellationToken = default)
     {
         if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
-        {
+        { 
             return Unauthorized();
         }
 
-        var result = await listingService.GetSavedListingsAsync(
-            userId, page, pageSize, cancellationToken);
+        var result = await listingService.GetSavedListingsAsync(userId, page, pageSize, cancellationToken);
+
         if (result.Status == ListingOperationStatus.Succeeded)
         {
             return Ok(ListingContractMapper.ToResponse(result.Value!));
         }
+
 
         if (result.Status == ListingOperationStatus.InvalidInput)
         {
@@ -42,7 +43,6 @@ public sealed class MySavedListingsController(IListingService listingService) : 
                     .ToDictionary(group => group.Key, group => group.Select(error => error.Description).ToArray());
             return BadRequest(new ValidationProblemDetails(errors));
         }
-
         return Problem(
             statusCode: StatusCodes.Status500InternalServerError,
             detail: "The saved-listings query failed unexpectedly.");

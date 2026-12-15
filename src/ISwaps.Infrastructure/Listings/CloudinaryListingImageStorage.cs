@@ -9,9 +9,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace ISwaps.Infrastructure.Listings;
 
-public sealed class CloudinaryListingImageStorage(
-    HttpClient httpClient,
-    IConfiguration configuration) : IListingImageStorage
+public sealed class CloudinaryListingImageStorage(HttpClient httpClient, IConfiguration configuration) : IListingImageStorage
 {
     private const long MaximumImageBytes = 10 * 1024 * 1024;
     private static readonly string[] AllowedFormats = ["jpg", "jpeg", "png", "webp"];
